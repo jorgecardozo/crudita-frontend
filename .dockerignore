@@ -1,0 +1,45 @@
+
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build outputs
+dist
+build
+*.log
+
+# Development files
+.git
+.github
+.vscode
+.husky
+.env.local
+.env.development
+.env.test
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test files
+coverage
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# Documentation
+*.md
+!README.md
+
+# CI/CD
+.gitlab-ci.yml
+.travis.yml
+
+# Next.js
+.next
+Dockerfile
+.dockerignore
+
+
+
