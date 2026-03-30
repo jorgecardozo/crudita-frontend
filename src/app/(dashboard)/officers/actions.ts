@@ -13,8 +13,9 @@ import { officerFormSchema, type OfficerFormValues } from "@/lib/schemas";
 export async function getOfficersAction(
   _filters: Record<string, string | undefined>,
 ): Promise<ActionResult<Officer[]>> {
-  // TODO: call officerService.fetchOfficers(filters)
-  return { success: true, data: [] };
+  // TODO: Replace with real service call: officerService.fetchOfficers(filters)
+  const { mockOfficers } = await import("@/lib/mock-data");
+  return { success: true, data: mockOfficers };
 }
 
 export async function createOfficerAction(

@@ -4,10 +4,8 @@ import { OfficersTable } from "./components/officers-table";
 import { OFFICER_FILTERS } from "./components/officer-filters";
 import { FilterPanel } from "@/components/shared/filter-panel";
 import { CreateButton } from "@/components/shared/create-button";
-import { mockOfficers } from "@/lib/mock-data";
+import { getOfficersAction } from "./actions";
 import type { Officer } from "@/lib/types";
-
-// TODO: Replace mock data with real BFF call → getOfficersAction(searchParams)
 
 export default async function OfficersPage({
   searchParams,
@@ -16,29 +14,33 @@ export default async function OfficersPage({
 }) {
   const params = await searchParams;
 
-  // ── Mock filtering ──
-  let data: Officer[] = mockOfficers;
+  const filters: Record<string, string | undefined> = {
+    status: typeof params.status === "string" ? params.status : undefined,
+    lastName: typeof params.lastName === "string" ? params.lastName : undefined,
+    fileNumber: typeof params.fileNumber === "string" ? params.fileNumber : undefined,
+    supervisor: typeof params.supervisor === "string" ? params.supervisor : undefined,
+  };
 
-  const statusFilter = typeof params.status === "string" ? params.status : undefined;
-  if (statusFilter) {
-    data = data.filter((o) => o.status === statusFilter);
+  const result = await getOfficersAction(filters);
+  let data: Officer[] = result.success ? (result.data ?? []) : [];
+
+  // ── Client-side filtering (while using mock data) ──
+  if (filters.status) {
+    data = data.filter((o) => o.status === filters.status);
   }
-  const lastNameFilter = typeof params.lastName === "string" ? params.lastName : undefined;
-  if (lastNameFilter) {
+  if (filters.lastName) {
     data = data.filter((o) =>
-      o.lastName.toLowerCase().includes(lastNameFilter.toLowerCase()),
+      o.lastName.toLowerCase().includes(filters.lastName!.toLowerCase()),
     );
   }
-  const fileNumberFilter = typeof params.fileNumber === "string" ? params.fileNumber : undefined;
-  if (fileNumberFilter) {
-    data = data.filter((o) => o.fileNumber.includes(fileNumberFilter));
+  if (filters.fileNumber) {
+    data = data.filter((o) => o.fileNumber.includes(filters.fileNumber!));
   }
-  const supervisorFilter = typeof params.supervisor === "string" ? params.supervisor : undefined;
-  if (supervisorFilter) {
+  if (filters.supervisor) {
     data = data.filter((o) =>
       `${o.supervisor.lastName} ${o.supervisor.firstName}`
         .toLowerCase()
-        .includes(supervisorFilter.toLowerCase()),
+        .includes(filters.supervisor!.toLowerCase()),
     );
   }
 
