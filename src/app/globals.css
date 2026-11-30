@@ -48,6 +48,11 @@
   --color-santander: #ec0000;
   --color-santander-dark: #cc0000;
   --color-santander-light: #ff1a1a;
+  /* Same pale blue-grey lupita-frontend uses for its table header band —
+     borrowed here for a neutral hover that doesn't compete with the red
+     active/primary color (unlike --color-input's more saturated blue,
+     which lupita reserves for active/focused states, not plain hover). */
+  --color-table-header: #f5f9fa;
 }
 
 :root {

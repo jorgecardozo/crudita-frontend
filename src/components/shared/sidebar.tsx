@@ -181,7 +181,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                   type="button"
                   onClick={() => toggleSection(section.title)}
                   className={cn(
-                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-all hover:bg-primary/10",
+                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-all hover:bg-table-header",
                     "w-full px-3",
                     "lg:w-11 lg:px-0",
                     "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:px-3",
@@ -221,7 +221,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                             "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3",
                             active
                               ? "bg-primary text-primary-foreground"
-                              : "text-sidebar-foreground hover:bg-primary/10 hover:text-sidebar-foreground",
+                              : "text-sidebar-foreground hover:bg-table-header hover:text-sidebar-foreground",
                           )}
                         >
                           <Icon className="size-5 shrink-0" />
@@ -277,7 +277,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
             type="button"
             onClick={handleSignOut}
             className={cn(
-              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-primary/10 hover:text-sidebar-foreground",
+              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-table-header hover:text-sidebar-foreground",
               "w-full justify-start px-3",
               "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
               "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3",
