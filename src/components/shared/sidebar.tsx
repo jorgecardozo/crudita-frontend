@@ -225,7 +225,15 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                           )}
                         >
                           <Icon className="size-5 shrink-0" />
-                          <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+                          {/* w-0 collapsed, not just opacity-0: this span's
+                              text still occupies layout width at
+                              opacity-0, so justify-center was centering the
+                              icon+ghost-label PAIR, not the icon alone —
+                              the icon itself sat off-center inside its own
+                              pill. Collapsing the width to 0 too means
+                              there's nothing beside the icon to center
+                              against while collapsed. */}
+                          <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
                             {item.label}
                           </span>
                         </Link>
@@ -276,7 +284,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
             )}
           >
             <LogOut className="size-5 shrink-0" />
-            <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+            <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
               Cerrar sesión
             </span>
           </button>
