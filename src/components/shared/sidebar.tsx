@@ -264,6 +264,13 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                           <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
                             {item.label}
                           </span>
+                          {item.children && item.children.length > 0 && (
+                            // Static, not a toggle — the children below are
+                            // always shown, this just signals "this one has
+                            // a submenu, and it's open" the same way the
+                            // section header's chevron does.
+                            <ChevronDown className="ml-auto h-4 w-0 shrink-0 overflow-hidden opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-4 lg:group-hover/sidebar:opacity-100" />
+                          )}
                         </Link>
                         {item.children && item.children.length > 0 && (
                           // Pure text, no icon to keep centered while
