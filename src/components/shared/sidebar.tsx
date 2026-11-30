@@ -52,6 +52,11 @@ const NAV_SECTIONS: NavSection[] = [
         href: ROUTES.OFFICERS,
         icon: UserCog,
         children: [
+          // Same destination as the parent link above — an explicit way
+          // back to the list once you're a level deeper (on the history
+          // sub-page), rather than relying on people remembering the
+          // parent row itself is also clickable.
+          { label: "Inicio", href: ROUTES.OFFICERS },
           {
             label: "Historial de Supervisores",
             href: ROUTES.SUPERVISOR_ASSIGNMENT_HISTORY,
@@ -68,6 +73,7 @@ const NAV_SECTIONS: NavSection[] = [
         href: ROUTES.POINTS_OF_SALE,
         icon: Store,
         children: [
+          { label: "Inicio", href: ROUTES.POINTS_OF_SALE },
           {
             label: "Historial de Puntos de Venta",
             href: ROUTES.POS_ASSIGNMENT_HISTORY,
