@@ -301,6 +301,17 @@ export interface PointOfSaleRow {
   locality: string;
 }
 
+/**
+ * One row of the global "Historial de Puntos de Venta" view — a single
+ * officer-assignment change, with the Point of Sale it happened on attached
+ * (UserAssignmentDto on its own doesn't carry that reference, since the
+ * per-record endpoint it comes from is already scoped to one POS id).
+ */
+export interface PosOfficerHistoryRow {
+  pointOfSale: PointOfSaleDto;
+  assignment: UserAssignmentDto;
+}
+
 // ──────────────────────────────────────
 // Internal helpers
 // ──────────────────────────────────────

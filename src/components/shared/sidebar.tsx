@@ -23,10 +23,18 @@ import type { SessionUser } from "@/lib/auth/session";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
+interface NavSubLink {
+  label: string;
+  href: string;
+}
+
 interface NavLink {
   label: string;
   href: string;
   icon: typeof UsersIcon;
+  /** Global history views — e.g. "Historial de Supervisores" under
+   * Oficiales — nested one level deeper, not full sibling nav items. */
+  children?: NavSubLink[];
 }
 
 interface NavSection {
@@ -34,26 +42,38 @@ interface NavSection {
   items: NavLink[];
 }
 
-/**
- * Grouped by domain, not by route nesting: "historial" (supervisor/officer/
- * POS assignment history) isn't its own route — it's sections rendered
- * inside a specific record's detail page (officers/[id], points-of-sale/
- * [id]), reached by clicking into that one record, not a standalone sidebar
- * destination. These two groups are the reasonable top-level split given
- * what's actually routable today.
- */
 const NAV_SECTIONS: NavSection[] = [
   {
     title: "Gestión de personal",
     items: [
       { label: "Supervisores", href: ROUTES.SUPERVISORS, icon: UsersIcon },
-      { label: "Oficiales", href: ROUTES.OFFICERS, icon: UserCog },
+      {
+        label: "Oficiales",
+        href: ROUTES.OFFICERS,
+        icon: UserCog,
+        children: [
+          {
+            label: "Historial de Supervisores",
+            href: ROUTES.SUPERVISOR_ASSIGNMENT_HISTORY,
+          },
+        ],
+      },
     ],
   },
   {
     title: "Red comercial",
     items: [
-      { label: "Puntos de Venta", href: ROUTES.POINTS_OF_SALE, icon: Store },
+      {
+        label: "Puntos de Venta",
+        href: ROUTES.POINTS_OF_SALE,
+        icon: Store,
+        children: [
+          {
+            label: "Historial de Puntos de Venta",
+            href: ROUTES.POS_ASSIGNMENT_HISTORY,
+          },
+        ],
+      },
     ],
   },
 ];
@@ -82,13 +102,15 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
     setCollapsedSections((prev) => ({ ...prev, [title]: !prev[title] }));
 
   const query = searchQuery.trim().toLowerCase();
+  const matchesQuery = (item: NavLink) =>
+    item.label.toLowerCase().includes(query) ||
+    (item.children?.some((child) =>
+      child.label.toLowerCase().includes(query),
+    ) ??
+      false);
   const visibleSections = NAV_SECTIONS.map((section) => ({
     ...section,
-    items: query
-      ? section.items.filter((item) =>
-          item.label.toLowerCase().includes(query),
-        )
-      : section.items,
+    items: query ? section.items.filter(matchesQuery) : section.items,
   })).filter((section) => section.items.length > 0);
 
   return (
@@ -203,8 +225,8 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                       const active = pathname.startsWith(item.href);
                       const Icon = item.icon;
                       return (
+                        <div key={item.href}>
                         <Link
-                          key={item.href}
                           href={item.href}
                           className={cn(
                             // The label span below keeps its layout width
@@ -218,7 +240,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                             "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-all",
                             "w-full justify-start px-3",
                             "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
-                            "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3",
+                            "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
                             active
                               ? "bg-primary text-primary-foreground"
                               : "text-sidebar-foreground hover:bg-table-header hover:text-sidebar-foreground",
@@ -237,6 +259,31 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                             {item.label}
                           </span>
                         </Link>
+                        {item.children && item.children.length > 0 && (
+                          // Pure text, no icon to keep centered while
+                          // collapsed — a plain opacity fade is enough
+                          // here, unlike the icon links above.
+                          <div className="mt-1 space-y-1 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+                            {item.children.map((child) => {
+                              const childActive = pathname === child.href;
+                              return (
+                                <Link
+                                  key={child.href}
+                                  href={child.href}
+                                  className={cn(
+                                    "ml-8 block truncate rounded-lg px-3 py-2 text-sm transition-all hover:translate-x-1",
+                                    childActive
+                                      ? "bg-primary text-primary-foreground font-medium"
+                                      : "text-muted-foreground hover:bg-table-header hover:text-sidebar-foreground",
+                                  )}
+                                >
+                                  {child.label}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )}
+                        </div>
                       );
                     })}
                   </div>
@@ -280,7 +327,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
               "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-table-header hover:text-sidebar-foreground",
               "w-full justify-start px-3",
               "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
-              "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3",
+              "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
             )}
           >
             <LogOut className="size-5 shrink-0" />

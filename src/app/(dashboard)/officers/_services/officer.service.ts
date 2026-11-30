@@ -63,6 +63,34 @@ export async function assignSupervisorToOfficer(
 }
 
 /**
+ * Fetch every supervisor-assignment change across EVERY officer — the
+ * "Historial de Supervisores" global view. There's no backend endpoint for
+ * this directly (only per-officer: /assignments/officers/:id/supervisors),
+ * so this fans out the same way getOfficersWithSupervisor already does:
+ * fetch all officers, then each one's relation history in parallel.
+ */
+export async function fetchAllOfficerSupervisorHistory(): Promise<
+  UserRelationDto[]
+> {
+  const officers = await fetchOfficers();
+  const histories = await Promise.all(
+    officers.map(async (officer) => {
+      try {
+        return await fetchOfficerSupervisors(officer.id);
+      } catch {
+        logger.warn("OFFICER_SUPERVISOR_HISTORY_FETCH_FAILED", {
+          officerId: officer.id,
+        });
+        return [];
+      }
+    }),
+  );
+  return histories
+    .flat()
+    .sort((a, b) => b.start_date.localeCompare(a.start_date));
+}
+
+/**
  * Fetch all officers enriched with their current supervisor name.
  */
 export async function getOfficersWithSupervisor(

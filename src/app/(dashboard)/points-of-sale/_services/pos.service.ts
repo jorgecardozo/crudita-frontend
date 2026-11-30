@@ -11,6 +11,7 @@ import type {
   PointOfSaleAssignmentDto,
   PointOfSaleDto,
   PointOfSaleRequest,
+  PosOfficerHistoryRow,
   SpringPage,
   UserAssignmentDto,
 } from "@/lib/types";
@@ -135,6 +136,32 @@ export async function fetchPosOfficersOrEmpty(
   } catch {
     return [];
   }
+}
+
+/**
+ * Fetch every officer-assignment change across EVERY point of sale — the
+ * "Historial de Puntos de Venta" global view. There's no backend endpoint
+ * for this directly (only per-POS: /assignments/points-of-sale/:id/
+ * officers), so this fans out the same way the officer-side history view
+ * does: fetch every POS, then each one's assignment history in parallel.
+ */
+export async function fetchAllPosOfficerHistory(): Promise<
+  PosOfficerHistoryRow[]
+> {
+  const { content: allPos } = await fetchPointsOfSale({ page: 0, size: 500 });
+  const histories = await Promise.all(
+    allPos.map(async (pointOfSale) => {
+      const assignments = await fetchPosOfficersOrEmpty(pointOfSale.id);
+      return assignments.map(
+        (assignment): PosOfficerHistoryRow => ({ pointOfSale, assignment }),
+      );
+    }),
+  );
+  return histories
+    .flat()
+    .sort((a, b) =>
+      b.assignment.start_date.localeCompare(a.assignment.start_date),
+    );
 }
 
 // ── Groups & Alliances ──
