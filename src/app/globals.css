@@ -53,6 +53,12 @@
      active/primary color (unlike --color-input's more saturated blue,
      which lupita reserves for active/focused states, not plain hover). */
   --color-table-header: #f5f9fa;
+  /* lupita-frontend's own "--color-input" blue (not this project's shadcn
+     --input, which is an unrelated neutral gray token for plain form
+     borders) — reserved there for active/focused states and floating
+     labels, never plain hover. Named lupita-* to keep the two apart. */
+  --color-lupita-blue: #3f8eaf;
+  --color-lupita-blue-border: #b2d2df;
 }
 
 :root {

@@ -180,7 +180,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar menú..."
-              className="w-full rounded-lg border border-sidebar-border bg-background py-2 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
+              className="w-full rounded-lg border border-lupita-blue-border bg-background py-2 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
             />
           </div>
         </div>
@@ -209,7 +209,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                   type="button"
                   onClick={() => toggleSection(section.title)}
                   className={cn(
-                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-all hover:bg-table-header",
+                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-bold uppercase tracking-wide text-lupita-blue transition-all hover:bg-table-header",
                     "w-full px-3",
                     "lg:w-11 lg:px-0",
                     "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:px-3",
@@ -228,15 +228,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                 {open && (
                   <div className="mt-1 space-y-1">
                     {section.items.map((item) => {
-                      // An item with children (Oficiales, Puntos de Venta)
-                      // now behaves like a group header — "Inicio" is the
-                      // child pointing at this same href, so it already
-                      // carries the active fill. Giving the parent that
-                      // same solid red at the same time stacked two
-                      // identical-looking active blocks on top of each
-                      // other.
-                      const active =
-                        !item.children && pathname.startsWith(item.href);
+                      const active = pathname.startsWith(item.href);
                       const Icon = item.icon;
                       return (
                         <div key={item.href}>
@@ -285,10 +277,10 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                                   key={child.href}
                                   href={child.href}
                                   className={cn(
-                                    "ml-8 block truncate rounded-lg px-3 py-2 text-sm transition-all hover:translate-x-1",
+                                    "ml-8 block truncate rounded-lg border px-3 py-2 text-sm transition-all hover:translate-x-1",
                                     childActive
-                                      ? "bg-primary text-primary-foreground font-medium"
-                                      : "text-muted-foreground hover:bg-table-header hover:text-sidebar-foreground",
+                                      ? "border-lupita-blue-border bg-background font-bold text-lupita-blue"
+                                      : "border-transparent text-muted-foreground hover:bg-table-header hover:text-sidebar-foreground",
                                   )}
                                 >
                                   {child.label}
