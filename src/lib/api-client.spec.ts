@@ -106,6 +106,7 @@ describe("apiClient", () => {
       application: "CRUDITA",
       flags: {},
       debug: false,
+      mockMode: false,
     });
     const fetchMock = mockFetch({ ok: true, status: 200 });
 
