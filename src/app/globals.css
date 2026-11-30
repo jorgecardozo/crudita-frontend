@@ -53,6 +53,9 @@
      active/primary color (unlike --color-input's more saturated blue,
      which lupita reserves for active/focused states, not plain hover). */
   --color-table-header: #f5f9fa;
+  /* lupita-frontend's table border (header bottom rule + row dividers) —
+     paler/bluer than this project's generic shadcn --border gray. */
+  --color-table-border: #d9e8ef;
   /* lupita-frontend's own "--color-input" blue (not this project's shadcn
      --input, which is an unrelated neutral gray token for plain form
      borders) — reserved there for active/focused states and floating
