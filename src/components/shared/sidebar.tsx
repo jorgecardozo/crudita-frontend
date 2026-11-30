@@ -160,8 +160,14 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
         {/* ── Nav sections ──
             The divider between sections stays visible even collapsed (same
             as lupita-frontend) — it's what tells you there ARE separate
-            groups before you ever hover to read their names. */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3">
+            groups before you ever hover to read their names.
+            px-[18px] collapsed, not px-3: this column is ALWAYS 288px wide
+            (clipped to the rail's real 80px by the overflow-hidden wrapper
+            two levels up), so mx-auto on the w-11 items centered them
+            against the wrong width (288px, not the visible 80px) and they
+            landed outside the clipped area — invisible. 18px padding each
+            side is what actually centers a 44px (w-11) box in 80px. */}
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 lg:px-[18px] lg:group-hover/sidebar:px-3">
           {visibleSections.map((section, index) => {
             const open = query ? true : !collapsedSections[section.title];
             return (
@@ -175,7 +181,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                   type="button"
                   onClick={() => toggleSection(section.title)}
                   className={cn(
-                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-all hover:bg-sidebar-accent",
+                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-all hover:bg-primary/10",
                     "w-full px-3",
                     "lg:w-11 lg:px-0",
                     "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:px-3",
@@ -215,7 +221,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                             "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3",
                             active
                               ? "bg-primary text-primary-foreground"
-                              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                              : "text-sidebar-foreground hover:bg-primary/10 hover:text-sidebar-foreground",
                           )}
                         >
                           <Icon className="size-5 shrink-0" />
@@ -233,9 +239,14 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
         </nav>
 
         {/* ── User + sign out ── */}
-        <div className="border-t border-sidebar-border px-3 py-4">
+        <div className="border-t border-sidebar-border px-3 py-4 lg:px-[18px] lg:group-hover/sidebar:px-3">
           {user && (
-            <div className="mb-2 flex items-center gap-3 px-3">
+            // No horizontal padding of its own — relies on the wrapper
+            // above, which now has the same collapsed/expanded padding
+            // dance as nav. A second px-3 here used to stack on top of it,
+            // squeezing the avatar into less room than the wrapper's own
+            // padding math assumed.
+            <div className="mb-2 flex items-center gap-3">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sm font-semibold text-sidebar-accent-foreground">
                 {user.name
                   .split(" ")
@@ -258,7 +269,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
             type="button"
             onClick={handleSignOut}
             className={cn(
-              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-primary/10 hover:text-sidebar-foreground",
               "w-full justify-start px-3",
               "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
               "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3",
