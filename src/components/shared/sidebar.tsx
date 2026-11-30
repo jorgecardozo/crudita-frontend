@@ -3,6 +3,7 @@
 // Libraries
 import {
   ChevronDown,
+  ChevronsLeft,
   LogOut,
   Search,
   Store,
@@ -97,6 +98,16 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
         "lg:w-20 lg:hover:w-72",
       )}
     >
+      {/* Purely an INDICATOR of the rail's state — not a control. It sits
+          outside the clipped content so it stays visible in the rail, and
+          points right while collapsed / left once hover expands it. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-4 top-7 z-50 hidden size-8 items-center justify-center rounded-full border-2 border-primary bg-primary text-primary-foreground shadow-md lg:flex"
+      >
+        <ChevronsLeft className="size-4 rotate-180 transition-transform duration-300 lg:group-hover/sidebar:rotate-0" />
+      </div>
+
       {/* Clips the fixed-width (w-72) content column down to the aside's
           CURRENT width (80px collapsed, 288px on hover) — this wrapper
           tracks that width (w-full) and is the one with overflow-hidden,
@@ -126,8 +137,14 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
           </div>
         </div>
 
-        {/* ── Search ── */}
-        <div className="px-3 pb-3">
+        {/* ── Search ──
+            Hidden (not just its label) until expanded: unlike the nav
+            labels, this box has its own border/background, so leaving it
+            always-rendered just got clipped mid-box by the rail's
+            overflow-hidden — a stray rounded corner poking out instead of
+            a clean collapsed icon. lupita-frontend hides the whole search
+            box the same way when collapsed. */}
+        <div className="px-3 pb-3 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -140,12 +157,20 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
           </div>
         </div>
 
-        {/* ── Nav sections ── */}
-        <nav className="flex-1 space-y-4 overflow-y-auto px-3">
-          {visibleSections.map((section) => {
+        {/* ── Nav sections ──
+            The divider between sections stays visible even collapsed (same
+            as lupita-frontend) — it's what tells you there ARE separate
+            groups before you ever hover to read their names. */}
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3">
+          {visibleSections.map((section, index) => {
             const open = query ? true : !collapsedSections[section.title];
             return (
-              <div key={section.title}>
+              <div
+                key={section.title}
+                className={cn(
+                  index > 0 && "mt-3 border-t border-sidebar-border pt-3",
+                )}
+              >
                 <button
                   type="button"
                   onClick={() => toggleSection(section.title)}
