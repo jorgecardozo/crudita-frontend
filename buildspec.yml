@@ -1,0 +1,53 @@
+version: 0.2
+
+# Buildspec para crudita-frontend (pnpm). Reemplaza el flujo npm de la plantilla:
+# crudita usa pnpm (pnpm-lock.yaml) + vitest, NO npm ci + jest.
+# NOTA (DevOps): para que el CodeBuild project use este archivo, debe estar configurado para
+# leer el buildspec desde el source (como lupita-frontend), no inline.
+
+env:
+  variables:
+    SONAR_SCANNER_VERSION: '5.0.1.3006'
+    CODEARTIFACT_DOMAIN: 'sc-consumer'
+    CODEARTIFACT_REPOSITORY: 'prendarios'
+    CODEARTIFACT_DOMAIN_OWNER: '686255984712'
+    CODEARTIFACT_REGION: 'us-east-1'
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - echo "Installing sonar-scanner..."
+      - wget -qO /tmp/sonar-scanner.zip "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-${SONAR_SCANNER_VERSION}-linux.zip"
+      - unzip -q /tmp/sonar-scanner.zip -d /tmp
+      - export PATH="/tmp/sonar-scanner-${SONAR_SCANNER_VERSION}-linux/bin:$PATH"
+      - echo "Logging in to CodeArtifact ${CODEARTIFACT_DOMAIN}/${CODEARTIFACT_REPOSITORY}"
+      - aws codeartifact login --tool npm --repository "$CODEARTIFACT_REPOSITORY" --domain "$CODEARTIFACT_DOMAIN" --domain-owner "$CODEARTIFACT_DOMAIN_OWNER" --region "$CODEARTIFACT_REGION"
+      # Activate pnpm (crudita usa pnpm, no npm). pnpm respeta el ~/.npmrc que dejó codeartifact login.
+      - corepack enable && corepack prepare pnpm@10.33.0 --activate
+      - echo "Installing dependencies with pnpm..."
+      - pnpm install --frozen-lockfile
+  pre_build:
+    commands:
+      - echo "Running tests with coverage (vitest lcov)..."
+      - pnpm run test:coverage
+  build:
+    commands:
+      - echo "Building Next.js app..."
+      - pnpm run build
+  post_build:
+    commands:
+      - echo "Build completed on $(date)"
+
+reports:
+  jest-coverage:
+    files:
+      - coverage/lcov.info
+    file-format: LCOV
+
+artifacts:
+  files:
+    - '*/'
+  exclude-paths:
+    - 'node_modules/*/'

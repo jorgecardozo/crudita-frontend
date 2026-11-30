@@ -1,8 +1,7 @@
-
 "use client";
 
-import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -53,13 +52,7 @@ export function FormPageLayout({
       </div>
 
       {/* ── Form card ── */}
-      <div className="rounded-lg border bg-card p-6 shadow-sm">
-        {children}
-      </div>
+      <div className="rounded-lg border bg-card p-6 shadow-sm">{children}</div>
     </section>
   );
 }
-
-
-
-

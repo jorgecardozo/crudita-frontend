@@ -1,23 +1,39 @@
-
 "use client";
 
+import { useMemo } from "react";
 import { DataTable } from "@/components/ui/data-table/data-table";
-import { pointOfSaleColumns } from "./columns";
-import type { PointOfSale } from "@/lib/types";
+import type { PointOfSaleDto } from "@/lib/types";
+import { getPointOfSaleColumns } from "./columns";
 
-export function PointsOfSaleTable({ data }: { data: PointOfSale[] }) {
+interface PointsOfSaleTableProps {
+  data: PointOfSaleDto[];
+  pageCount: number;
+  currentPage: number;
+  pageSize: number;
+  /** AppConfig FrontFeatureFlags -> allowMultiplePosDocuments. */
+  allowMultipleDocuments: boolean;
+}
+
+export function PointsOfSaleTable({
+  data,
+  pageCount,
+  currentPage,
+  pageSize,
+  allowMultipleDocuments,
+}: PointsOfSaleTableProps) {
+  const columns = useMemo(
+    () => getPointOfSaleColumns(allowMultipleDocuments),
+    [allowMultipleDocuments],
+  );
+
   return (
     <DataTable
-      columns={pointOfSaleColumns}
+      columns={columns}
       data={data}
-      rowClassName={(row) =>
-        row.status === "INACTIVE" ? "opacity-50" : undefined
-      }
       emptyMessage="No se encontraron puntos de venta."
+      pageCount={pageCount}
+      currentPage={currentPage}
+      pageSize={pageSize}
     />
   );
 }
-
-
-
-

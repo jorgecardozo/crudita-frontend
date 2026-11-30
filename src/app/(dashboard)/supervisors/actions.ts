@@ -1,51 +1,111 @@
-
 "use server";
 
 // Server Actions — BFF layer for Supervisors
-// Each function validates input (Zod), calls the internal service,
-// and handles cache revalidation.
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/lib/types";
-import type { Supervisor } from "@/lib/types";
-import { supervisorFormSchema, type SupervisorFormValues } from "@/lib/schemas";
-
-// TODO: Replace mock implementations with real service calls via apiClient
+import { buildErrorResult } from "@/lib/action-utils";
+import { matchesUnifiedQuery } from "@/lib/search-utils";
+import {
+  assignSupervisorToManager,
+  fetchManagers,
+} from "@/lib/services/manager.service";
+import { isUserEnabled } from "@/lib/services/user-grpc.service";
+import { STATUS_FILTER_VALUES } from "@/lib/status-filter.constants";
+import type { ActionResult, SupervisorRow } from "@/lib/types";
+import {
+  fetchSupervisors,
+  getSupervisorsWithManager,
+} from "./_services/supervisor.service";
 
 export async function getSupervisorsAction(
-  _filters: Record<string, string | undefined>,
-): Promise<ActionResult<Supervisor[]>> {
-  // TODO: call supervisorService.fetchSupervisors(filters)
-  return { success: true, data: [] };
+  filters: Record<string, string | undefined>,
+): Promise<ActionResult<SupervisorRow[]>> {
+  try {
+    const status = filters.status?.toUpperCase();
+    const userAppEnabled =
+      status === STATUS_FILTER_VALUES.ACTIVE
+        ? true
+        : status === STATUS_FILTER_VALUES.INACTIVE
+          ? false
+          : undefined;
+
+    let data = await getSupervisorsWithManager(userAppEnabled);
+
+    // Safety net: keep filtering by enabled client-side in case the deployed
+    // backend does not yet honor the userAppEnabled param.
+    if (userAppEnabled !== undefined) {
+      data = data.filter((s) => s.enabled === userAppEnabled);
+    }
+
+    // Unified search: every word must match some field (accent/case-insensitive)
+    data = data.filter((s) =>
+      matchesUnifiedQuery(
+        [s.lastName, s.firstName, s.legajo, s.managerName],
+        filters.query,
+      ),
+    );
+
+    // Sort: Active first, then alphabetical by lastName, firstName
+    data.sort((a, b) => {
+      if (a.enabled !== b.enabled) return a.enabled ? -1 : 1;
+      const lastCmp = a.lastName.localeCompare(b.lastName, "es");
+      if (lastCmp !== 0) return lastCmp;
+      return a.firstName.localeCompare(b.firstName, "es");
+    });
+
+    return { success: true, data };
+  } catch (error) {
+    return buildErrorResult(error, "Error al cargar supervisores");
+  }
 }
 
-export async function createSupervisorAction(
-  values: SupervisorFormValues,
+// Fetch all (raw) for use in comboboxes.
+export async function getSupervisorsForCombobox(): Promise<
+  ActionResult<{ label: string; value: string }[]>
+> {
+  try {
+    const supervisors = await fetchSupervisors();
+    const options = supervisors
+      .filter((s) => isUserEnabled(s.user_app_enabled))
+      .map((s) => ({
+        label: `${s.last_name}, ${s.first_name}`,
+        value: s.id,
+      }));
+    return { success: true, data: options };
+  } catch (error) {
+    return buildErrorResult(error, "Error al cargar supervisores");
+  }
+}
+
+export async function getManagersForCombobox(): Promise<
+  ActionResult<{ label: string; value: string }[]>
+> {
+  try {
+    const managers = await fetchManagers();
+    const options = managers.map((m) => ({
+      label: `${m.last_name}, ${m.first_name}`,
+      value: m.id,
+    }));
+    return { success: true, data: options };
+  } catch (error) {
+    return buildErrorResult(error, "Error al cargar gerentes");
+  }
+}
+
+export async function assignManagerToSupervisorAction(
+  managerId: number,
+  supervisorId: number,
+  startDate: string,
+  endDate?: string,
 ): Promise<ActionResult> {
-  const result = supervisorFormSchema.safeParse(values);
-  if (!result.success) {
-    return { success: false, error: result.error.issues[0].message };
-  }// TODO: call supervisorService.createSupervisor(result.data)
-  revalidatePath("/supervisors");
-  return { success: true, data: undefined };
+  try {
+    await assignSupervisorToManager(managerId, {
+      id: supervisorId,
+      start_date: startDate,end_date: endDate,
+    });
+    revalidatePath("/supervisors");
+    return { success: true, data: undefined };
+  } catch (error) {
+    return buildErrorResult(error, "Error al asignar gerente");
+  }
 }
-
-export async function updateSupervisorAction(
-  id: number,
-  values: Partial<SupervisorFormValues>,
-): Promise<ActionResult> {
-  // TODO: call supervisorService.updateSupervisor(id, values)
-  revalidatePath("/supervisors");
-  return { success: true, data: undefined };
-}
-
-export async function toggleSupervisorStatusAction(
-  id: number,
-): Promise<ActionResult> {
-  // TODO: call supervisorService.patchSupervisorStatus(id)
-  revalidatePath("/supervisors");
-  return { success: true, data: undefined };
-}
-
-
-

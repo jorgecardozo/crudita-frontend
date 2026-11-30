@@ -1,16 +1,15 @@
-
 "use client";
 
-import { useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 export interface ComboboxOption {
   label: string;
@@ -60,13 +59,14 @@ export function Combobox({
             className,
           )}
         >
-          <span className="truncate">
-            {selectedLabel ?? placeholder}
-          </span>
+          <span className="truncate">{selectedLabel ?? placeholder}</span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+      <PopoverContent
+        className="w-[--radix-popover-trigger-width] p-0"
+        align="start"
+      >
         {/* Search input */}
         <div className="p-2 border-b">
           <Input
@@ -114,7 +114,3 @@ export function Combobox({
     </Popover>
   );
 }
-
-
-
-

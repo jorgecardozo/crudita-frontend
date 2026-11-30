@@ -1,60 +1,91 @@
-
 "use server";
 
 // Server Actions — BFF layer for Officers
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/lib/types";
-import type { Officer } from "@/lib/types";
-import { officerFormSchema, type OfficerFormValues } from "@/lib/schemas";
-
-// TODO: Replace mock implementations with real service calls via apiClient
+import { buildErrorResult } from "@/lib/action-utils";
+import { matchesUnifiedQuery } from "@/lib/search-utils";
+import { isUserEnabled } from "@/lib/services/user-grpc.service";
+import { STATUS_FILTER_VALUES } from "@/lib/status-filter.constants";
+import type { ActionResult, OfficerRow } from "@/lib/types";
+import {
+  assignSupervisorToOfficer,
+  fetchOfficers,
+  getOfficersWithSupervisor,
+} from "./_services/officer.service";
 
 export async function getOfficersAction(
-  _filters: Record<string, string | undefined>,
-): Promise<ActionResult<Officer[]>> {
-  // TODO: Replace with real service call: officerService.fetchOfficers(filters)
-  const { mockOfficers } = await import("@/lib/mock-data");
-  return { success: true, data: mockOfficers };
-}
+  filters: Record<string, string | undefined>,
+): Promise<ActionResult<OfficerRow[]>> {
+  try {
+    const status = filters.status?.toUpperCase();
+    const userAppEnabled =
+      status === STATUS_FILTER_VALUES.ACTIVE
+        ? true
+        : status === STATUS_FILTER_VALUES.INACTIVE
+          ? false
+          : undefined;
 
-export async function createOfficerAction(
-  values: OfficerFormValues,
-): Promise<ActionResult> {
-  const result = officerFormSchema.safeParse(values);
-  if (!result.success) {
-    return { success: false, error: result.error.issues[0].message };
+    let data = await getOfficersWithSupervisor(userAppEnabled);
+
+    // Safety net: keep filtering by enabled client-side in case the deployed
+    // backend does not yet honor the userAppEnabled param.
+    if (userAppEnabled !== undefined) {
+      data = data.filter((o) => o.enabled === userAppEnabled);
+    }
+
+    // Unified search: every word must match some field (accent/case-insensitive)
+    data = data.filter((o) =>
+      matchesUnifiedQuery(
+        [o.lastName, o.firstName, o.legajo, o.supervisorName],
+        filters.query,
+      ),
+    );
+
+    // Sort: Active first, then alphabetical by lastName, firstName
+    data.sort((a, b) => {
+      if (a.enabled !== b.enabled) return a.enabled ? -1 : 1;
+      const lastCmp = a.lastName.localeCompare(b.lastName, "es");
+      if (lastCmp !== 0) return lastCmp;
+      return a.firstName.localeCompare(b.firstName, "es");
+    });
+
+    return { success: true, data };
+  } catch (error) {
+    return buildErrorResult(error, "Error al cargar oficiales");
   }
-  // TODO: call officerService.createOfficer(result.data)
-  revalidatePath("/officers");
-  return { success: true, data: undefined };
 }
 
-export async function updateOfficerAction(
-  id: number,
-  values: Partial<OfficerFormValues>,
-): Promise<ActionResult> {
-  // TODO: call officerService.updateOfficer(id, values)
-  revalidatePath("/officers");
-  return { success: true, data: undefined };
-}
-
-export async function toggleOfficerStatusAction(
-  id: number,
-): Promise<ActionResult> {
-  // TODO: call officerService.patchOfficerStatus(id)
-  revalidatePath("/officers");
-  return { success: true, data: undefined };
+export async function getOfficersForCombobox(): Promise<
+  ActionResult<{ label: string; value: string }[]>
+> {
+  try {
+    const officers = await fetchOfficers();
+    const options = officers
+      .filter((o) => isUserEnabled(o.user_app_enabled))
+      .map((o) => ({
+        label: `${o.last_name}, ${o.first_name}`,
+        value: o.id,
+      }));
+    return { success: true, data: options };
+  } catch (error) {
+    return buildErrorResult(error, "Error al cargar oficiales");
+  }
 }
 
 export async function reassignSupervisorAction(
   officerId: number,
-  _newSupervisorId: number,
+  newSupervisorId: number,
+  effectiveDate: string,
 ): Promise<ActionResult> {
-  // TODO: call officerService.reassignSupervisor(officerId, newSupervisorId)
-  revalidatePath("/officers");
-  return { success: true, data: undefined };
+  try {
+    await assignSupervisorToOfficer(newSupervisorId, {
+      id: officerId,
+      start_date: effectiveDate,
+    });
+    revalidatePath("/officers");
+    return { success: true, data: undefined };
+  } catch (error) {
+    return buildErrorResult(error, "Error al reasignar supervisor");
+  }
 }
-
-
-

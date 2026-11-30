@@ -1,30 +1,25 @@
+"use client";
 
+// Types
 import type { FilterField } from "@/components/shared/unified-filter-bar";
+// Utils
+import {
+  STATUS_FILTER_OPTIONS,
+  STATUS_FILTER_VALUES,
+} from "@/lib/status-filter.constants";
 
 export const SUPERVISOR_FILTERS: FilterField[] = [
   {
-    key: "lastName",
-    label: "Apellido",
+    key: "query",
+    label: "Buscar",
     type: "text",
-    placeholder: "Buscar por apellido…",
-  },
-  {
-    key: "fileNumber",
-    label: "Legajo",
-    type: "text",
-    placeholder: "Buscar por legajo…",
+    placeholder: "Buscar por nombre, apellido o legajo…",
   },
   {
     key: "status",
     label: "Estado",
     type: "select",
-    options: [
-      { label: "Activo", value: "ACTIVE" },
-      { label: "Inactivo", value: "INACTIVE" },
-    ],
-    defaultValue: "ACTIVE",
+    options: [...STATUS_FILTER_OPTIONS],
+    defaultValue: STATUS_FILTER_VALUES.ALL,
   },
 ];
-
-
-

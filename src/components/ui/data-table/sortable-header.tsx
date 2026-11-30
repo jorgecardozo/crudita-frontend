@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { Column } from "@tanstack/react-table";
@@ -37,7 +36,3 @@ export function SortableHeader<TData, TValue>({
     </Button>
   );
 }
-
-
-
-

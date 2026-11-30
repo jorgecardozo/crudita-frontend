@@ -1,22 +1,16 @@
-
 "use client";
-// The logout handler is intentionally left as a TODO —
-// it will be wired during Login Unificado integration (Etapa 2).
 
 import Image from "next/image";
-
-import CruditaLogo from "@/assets/icons/crudita.svg";
 import BySantander from "@/assets/icons/bySantander.svg";
+import CruditaLogo from "@/assets/icons/crudita.svg";
 import PowerIcon from "@/assets/icons/power.svg";
 import UserIcon from "@/assets/icons/user.svg";
+import { signOutAction } from "@/lib/auth/actions";
+import type { SessionUser } from "@/lib/auth/session";
 
-export function Navbar() {
-  // TODO (Etapa 2): Replace with real user data from session/auth
-  const user = { name: "Usuario", lastName: "Demo" };
-
+export function Navbar({ user }: { user: SessionUser | null }) {
   const handleSignOut = () => {
-    // TODO (Etapa 2): Implement with Login Unificado redirect
-    console.log("Sign out — pending Login Unificado integration");
+    void signOutAction();
   };
 
   return (
@@ -24,10 +18,7 @@ export function Navbar() {
       <div className="hidden lg:block" />
 
       <div className="flex items-center justify-start pt-1 lg:justify-center">
-        <Image
-          src={CruditaLogo}
-          alt="Crudita"
-        />
+        <Image src={CruditaLogo} alt="Crudita" />
         <Image
           src={BySantander}
           alt="by Santander Consumer"
@@ -39,14 +30,9 @@ export function Navbar() {
         {user && (
           <div className="flex">
             <div className="flex max-w-50 items-center overflow-hidden">
-              <Image
-                src={UserIcon}
-                alt="Usuario"
-                width={22}
-                height={22}
-              />
+              <Image src={UserIcon} alt="Usuario" width={22} height={22} />
               <span className="ml-1 truncate text-base font-semibold">
-                {user.name} {user.lastName}
+                {user.name}
               </span>
             </div>
           </div>
@@ -69,9 +55,3 @@ export function Navbar() {
 }
 
 export default Navbar;
-
-
-
-
-
-

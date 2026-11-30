@@ -1,13 +1,10 @@
-
 import { Suspense } from "react";
-import { SupervisorsTable } from "./components/supervisors-table";
-import { SUPERVISOR_FILTERS } from "./components/supervisor-filters";
+import { ApiErrorBanner } from "@/components/shared/api-error-banner";
 import { FilterPanel } from "@/components/shared/filter-panel";
-import { CreateButton } from "@/components/shared/create-button";
-import { mockSupervisors } from "@/lib/mock-data";
-import type { Supervisor } from "@/lib/types";
-
-// TODO: Replace mock data with real BFF call → getSupervisorsAction(searchParams)
+import { STATUS_FILTER_VALUES } from "@/lib/status-filter.constants";
+import { getSupervisorsAction } from "./actions";
+import { SUPERVISOR_FILTERS } from "./components/supervisor-filters";
+import { SupervisorsTable } from "./components/supervisors-table";
 
 export default async function SupervisorsPage({
   searchParams,
@@ -16,23 +13,16 @@ export default async function SupervisorsPage({
 }) {
   const params = await searchParams;
 
-  // ── Mock filtering (simulates server-side filtering) ──
-  let data: Supervisor[] = mockSupervisors;
+  const filters: Record<string, string | undefined> = {
+    status:
+      typeof params.status === "string"
+        ? params.status
+        : STATUS_FILTER_VALUES.ALL,
+    query: typeof params.query === "string" ? params.query : undefined,
+  };
 
-  const statusFilter = typeof params.status === "string" ? params.status : undefined;
-  if (statusFilter) {
-    data = data.filter((s) => s.status === statusFilter);
-  }
-  const lastNameFilter = typeof params.lastName === "string" ? params.lastName : undefined;
-  if (lastNameFilter) {
-    data = data.filter((s) =>
-      s.lastName.toLowerCase().includes(lastNameFilter.toLowerCase()),
-    );
-  }
-  const fileNumberFilter = typeof params.fileNumber === "string" ? params.fileNumber : undefined;
-  if (fileNumberFilter) {
-    data = data.filter((s) => s.fileNumber.includes(fileNumberFilter));
-  }
+  const result = await getSupervisorsAction(filters);
+  const data = result.success ? result.data : [];
 
   return (
     <section className="space-y-4">
@@ -43,17 +33,14 @@ export default async function SupervisorsPage({
           </div>
         }
       >
-        <FilterPanel
-          filters={SUPERVISOR_FILTERS}
-          headerActions={<CreateButton href="/supervisors/new" label="Nuevo Supervisor" />}
-        >
+        <FilterPanel filters={SUPERVISOR_FILTERS}>
           <h1 className="text-2xl font-bold">Supervisores</h1>
         </FilterPanel>
       </Suspense>
+      {!result.success && (
+        <ApiErrorBanner message={result.error} errorType={result.errorType} />
+      )}
       <SupervisorsTable data={data} />
     </section>
   );
 }
-
-
-

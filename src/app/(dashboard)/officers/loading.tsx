@@ -1,7 +1,6 @@
+// Components
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 
 export default function OfficersLoading() {
-  return <div className="animate-pulse p-4">Loading officers...</div>;
+  return <PageSkeleton titleWidth="w-32" rows={6} columns={6} />;
 }
-
-
-

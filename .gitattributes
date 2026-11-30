@@ -1,0 +1,16 @@
+# Normalize all text files to LF, both in the repository and the working tree.
+# Keeps line endings consistent across OSes and lets Biome (which expects LF)
+# pass locally on Windows too, regardless of each dev's core.autocrlf setting.
+* text=auto eol=lf
+
+# Explicit binary types — never apply line-ending conversion to these.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

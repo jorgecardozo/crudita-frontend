@@ -1,12 +1,11 @@
-
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { ListFilter } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { UnifiedFilterBar, type FilterField } from "./unified-filter-bar";
 import { cn } from "@/lib/utils";
+import { type FilterField, UnifiedFilterBar } from "./unified-filter-bar";
 
 interface FilterPanelProps {
   filters: FilterField[];
@@ -15,7 +14,12 @@ interface FilterPanelProps {
   className?: string;
 }
 
-export function FilterPanel({ filters, children, headerActions, className }: FilterPanelProps) {
+export function FilterPanel({
+  filters,
+  children,
+  headerActions,
+  className,
+}: FilterPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
   const searchParams = useSearchParams();
 
@@ -46,11 +50,11 @@ export function FilterPanel({ filters, children, headerActions, className }: Fil
             </Button>
 
             {activeCount > 0 && (
-              <span
-                aria-label={`${activeCount} filtro${activeCount !== 1 ? "s" : ""} activo${activeCount !== 1 ? "s" : ""}`}
-                className="pointer-events-none absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold leading-none text-white"
-              >
-                {activeCount}
+              <span className="pointer-events-none absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold leading-none text-white">
+                <span className="sr-only">
+                  {`${activeCount} filtro${activeCount !== 1 ? "s" : ""} activo${activeCount !== 1 ? "s" : ""}`}
+                </span>
+                <span aria-hidden="true">{activeCount}</span>
               </span>
             )}
           </div>
@@ -62,7 +66,3 @@ export function FilterPanel({ filters, children, headerActions, className }: Fil
     </div>
   );
 }
-
-
-
-

@@ -1,45 +1,51 @@
-
-# Dependencies
+# Dependencies (installed inside the container from CodeArtifact)
 node_modules
 .pnpm-store
 
 # Build outputs
+.next
+.version
 dist
 build
 *.log
 
-# Development files
-.git
+# Git
+# .git is intentionally NOT excluded — scripts/generate-version.js needs it
+# in the builder stage to stamp .version/version.json with real tag/commit/
+# branch info (see Dockerfile). It never reaches the runner stage (multi-
+# stage build only copies specific paths out of builder).
 .github
-.vscode
+.gitignore
+
+# Husky hooks
 .husky
-.env.local
-.env.development
-.env.test
 
-# OS files
-.DS_Store
-Thumbs.db
+# Environment variables (provided at runtime, not baked into the image)
+.env*
 
-# Test files
+# Tests and coverage
 coverage
 *.test.ts
 *.test.tsx
 *.spec.ts
 *.spec.tsx
 
-# Documentation
+# IDE / editor
+.vscode
+.idea
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Documentation and local skill artifacts
 *.md
 !README.md
+docs/
 
-# CI/CD
-.gitlab-ci.yml
-.travis.yml
-
-# Next.js
-.next
+# CI / Docker (not needed inside the image build context)
 Dockerfile
 .dockerignore
-
-
-
+buildspec.yml
+.gitlab-ci.yml
+.travis.yml

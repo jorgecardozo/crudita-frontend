@@ -1,24 +1,24 @@
-
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import type { Supervisor } from "@/lib/types";
-import { SortableHeader } from "@/components/ui/data-table/sortable-header";
+import { MoreHorizontal, Pencil, UserRoundCog } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SortableHeader } from "@/components/ui/data-table/sortable-header";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Pencil, ToggleLeft } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { ROUTES } from "@/lib/routes";
+import type { SupervisorRow } from "@/lib/types";
+import { ACTION_ASSIGN_MANAGER, ACTION_CHANGE_MANAGER } from "@/lib/ui-labels";
 
-function SupervisorActions({ supervisor }: { supervisor: Supervisor }) {
+function SupervisorActions({ supervisor }: { supervisor: SupervisorRow }) {
   const router = useRouter();
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -29,64 +29,62 @@ function SupervisorActions({ supervisor }: { supervisor: Supervisor }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem
-          onClick={() => router.push(`/supervisors/${supervisor.id}/edit`)}
+          onClick={() => {
+            // TODO: Navigate to edit or open edit dialog when backend supports it
+            toast.info(
+              "Edición de supervisor pendiente — datos provenientes de gRPC.",
+            );
+          }}
         >
           <Pencil className="mr-2 size-3.5" />
           Editar
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={() => {
-            // TODO: Replace with real server action → toggleSupervisorStatus
-            toast.success(
-              supervisor.status === "ACTIVE"
-                ? `Supervisor ${supervisor.lastName} inactivado`
-                : `Supervisor ${supervisor.lastName} activado`,
-            );
-          }}
+          onClick={() => router.push(ROUTES.SUPERVISOR_EDIT(supervisor.id))}
         >
-          <ToggleLeft className="mr-2 size-3.5" />
-          {supervisor.status === "ACTIVE" ? "Inactivar" : "Activar"}
+          <UserRoundCog className="mr-2 size-3.5" />
+          {supervisor.managerName
+            ? ACTION_CHANGE_MANAGER
+            : ACTION_ASSIGN_MANAGER}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-export const supervisorColumns: ColumnDef<Supervisor>[] = [
+export const supervisorColumns: ColumnDef<SupervisorRow>[] = [
   {
-    accessorKey: "fileNumber",
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Legajo" />
-    ),
+    accessorKey: "id",
+    header: ({ column }) => <SortableHeader column={column} label="DNI" />,
   },
   {
-    accessorKey: "lastName",
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Apellido/s" />
-    ),
+    accessorKey: "cuitl",
+    header: ({ column }) => <SortableHeader column={column} label="Cuitl" />,
   },
   {
-    accessorKey: "firstName",
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Nombre/s" />
-    ),
+    accessorKey: "legajo",
+    header: ({ column }) => <SortableHeader column={column} label="Legajo" />,
   },
   {
-    accessorKey: "manager",
+    id: "fullName",
+    accessorFn: (row) => `${row.lastName}, ${row.firstName}`,
+    header: ({ column }) => (
+      <SortableHeader column={column} label="Nombre y apellido" />
+    ),
+    cell: ({ row }) => `${row.original.lastName}, ${row.original.firstName}`,
+  },
+  {
+    accessorKey: "managerName",
     header: "Gerente",
-    cell: ({ row }) => {
-      const mgr = row.original.manager;
-      return `${mgr.lastName}, ${mgr.firstName}`;
-    },
   },
   {
-    accessorKey: "status",
+    accessorKey: "enabled",
     header: "Estado",
     cell: ({ row }) => {
-      const active = row.original.status === "ACTIVE";
+      const enabled = row.original.enabled;
       return (
-        <Badge variant={active ? "default" : "secondary"}>
-          {active ? "Activo" : "Inactivo"}
+        <Badge variant={enabled ? "success" : "secondary"}>
+          {enabled ? "Activo" : "Inactivo"}
         </Badge>
       );
     },
@@ -97,6 +95,3 @@ export const supervisorColumns: ColumnDef<Supervisor>[] = [
     cell: ({ row }) => <SupervisorActions supervisor={row.original} />,
   },
 ];
-
-
-

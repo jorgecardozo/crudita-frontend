@@ -1,17 +1,23 @@
-
 "use client";
 
 import {
   type ColumnDef,
-  type SortingState,
-  type PaginationState,
   flexRender,
   getCoreRowModel,
-  getSortedRowModel,
   getPaginationRowModel,
+  getSortedRowModel,
+  type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+} from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -20,23 +26,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-} from "lucide-react";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   hidePagination?: boolean;
-  /** Optional class name resolver per row (e.g. grey-out inactive rows) */
   rowClassName?: (row: TData) => string | undefined;
-  /** Message shown when there are no rows */
   emptyMessage?: string;
+  pageCount?: number;
+  currentPage?: number;
+  pageSize?: number;
+  pageParam?: string;
+  sizeParam?: string;
 }
 
 export function DataTable<TData, TValue>({
@@ -44,24 +46,134 @@ export function DataTable<TData, TValue>({
   data,
   hidePagination = false,
   rowClassName,
-  emptyMessage = "No results.",
+  emptyMessage = "Sin resultados.",
+  pageCount,
+  currentPage,
+  pageSize: externalPageSize,
+  pageParam = "page",
+  sizeParam = "size",
 }: DataTableProps<TData, TValue>) {
+  const isServerPaginated =
+    pageCount !== undefined && currentPage !== undefined;
+
+  // Ensure data is always an array
+  const safeData = data ?? ([] as TData[]);
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const urlPageIndex = Math.max(
+    0,
+    Number(searchParams.get(pageParam) ?? "0") || 0,
+  );
+  const urlPageSize = Number(searchParams.get(sizeParam) ?? "10") || 10;
+
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
+
+  // Pagination is fully URL-driven (page 0-based + size), so links are
+  // shareable in both server- and client-paginated modes.
+  const searchParamsRef = useRef(searchParams);
+  searchParamsRef.current = searchParams;
+
+  const updateUrlParams = (pageIndex: number, pageSize: number) => {
+    const params = new URLSearchParams(searchParamsRef.current.toString());
+    if (pageIndex > 0) params.set(pageParam, String(pageIndex));
+    else params.delete(pageParam);
+    if (pageSize !== 10) params.set(sizeParam, String(pageSize));
+    else params.delete(sizeParam);
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+
+  const pagination = isServerPaginated
+    ? { pageIndex: currentPage, pageSize: externalPageSize ?? urlPageSize }
+    : { pageIndex: urlPageIndex, pageSize: urlPageSize };
+
+  const goToPage = (pageIndex: number) => {
+    updateUrlParams(pageIndex, pagination.pageSize);
+  };
 
   const table = useReactTable({
-    data,
+    data: safeData,
     columns,
-    state: { sorting, pagination },
+    state: {
+      sorting,
+      pagination,
+    },
     onSortingChange: setSorting,
-    onPaginationChange: setPagination,
+    onPaginationChange: (updater) => {
+      const next =
+        typeof updater === "function" ? updater(pagination) : updater;
+      updateUrlParams(next.pageIndex, next.pageSize);
+    },
+    ...(isServerPaginated
+      ? {
+          manualPagination: true,
+          pageCount,
+        }
+      : {
+          getPaginationRowModel: getPaginationRowModel(),
+        }),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+    // Page index lives in the URL; a data refresh after navigation must not
+    // reset it (react-table auto-resets pageIndex when data changes).
+    autoResetPageIndex: false,
   });
+
+  const [pageSizeInput, setPageSizeInput] = useState(
+    String(pagination.pageSize),
+  );
+
+  useEffect(() => {
+    setPageSizeInput(String(pagination.pageSize));
+  }, [pagination.pageSize]);
+
+  const clampPageSize = (value: number) =>
+    Math.min(Math.max(Math.floor(value) || 10, 1), 200);
+
+  const applyPageSize = (size: number) => {
+    // Read the latest params so an apply fired after a navigation (e.g. a
+    // page change inside the debounce window) neither repeats nor reverts it.
+    const params = new URLSearchParams(searchParamsRef.current.toString());
+    const current = Number(params.get(sizeParam) ?? "10") || 10;
+    if (size === current) {
+      setPageSizeInput(String(size));
+      return;
+    }
+    params.delete(pageParam);
+    if (size !== 10) params.set(sizeParam, String(size));
+    else params.delete(sizeParam);
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+
+  // Debounce free-typed page sizes so the URL updates as the user types.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: debounce debe dispararse solo al tipear, no al aplicar el size
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (pageSizeInput.trim() !== "") {
+        applyPageSize(clampPageSize(Number(pageSizeInput)));
+      }
+    }, 500);
+    return () => clearTimeout(timeout);
+  }, [pageSizeInput]);
+
+  const applyPageSizeInput = () => {
+    applyPageSize(clampPageSize(Number(pageSizeInput)));
+  };
+
+  const canPreviousPage = isServerPaginated
+    ? currentPage > 0
+    : table.getCanPreviousPage();
+  const canNextPage = isServerPaginated
+    ? currentPage < pageCount - 1
+    : table.getCanNextPage();
+  const displayPageIndex = isServerPaginated
+    ? currentPage
+    : table.getState().pagination.pageIndex;
+  const displayPageCount = isServerPaginated ? pageCount : table.getPageCount();
 
   return (
     <div className="space-y-4">
@@ -117,42 +229,75 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* ── Pagination ── */}
-      {!hidePagination && (
+      {!hidePagination && displayPageCount > 0 && (
         <div className="flex items-center justify-between px-2">
-          <span className="text-sm text-muted-foreground">
-            Page {table.getState().pagination.pageIndex + 1} of{" "}
-            {table.getPageCount()}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted-foreground">
+              Página {displayPageIndex + 1} de {displayPageCount}
+            </span>
+            <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              Filas por página
+              <input
+                className="h-8 w-16 rounded-md border bg-background px-2 text-sm"
+                min={1}
+                onChange={(event) => setPageSizeInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    applyPageSizeInput();
+                  }
+                }}
+                type="number"
+                value={pageSizeInput}
+              />
+            </label>
+          </div>
           <div className="flex items-center gap-1">
             <Button
+              aria-label="Primera página"
               variant="outline"
               size="icon-sm"
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
+              onClick={() =>
+                isServerPaginated ? goToPage(0) : table.setPageIndex(0)
+              }
+              disabled={!canPreviousPage}
             >
               <ChevronsLeft className="size-4" />
             </Button>
             <Button
+              aria-label="Página anterior"
               variant="outline"
               size="icon-sm"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
+              onClick={() =>
+                isServerPaginated
+                  ? goToPage(currentPage - 1)
+                  : table.previousPage()
+              }
+              disabled={!canPreviousPage}
             >
               <ChevronLeft className="size-4" />
             </Button>
             <Button
+              aria-label="Página siguiente"
               variant="outline"
               size="icon-sm"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
+              onClick={() =>
+                isServerPaginated ? goToPage(currentPage + 1) : table.nextPage()
+              }
+              disabled={!canNextPage}
             >
               <ChevronRight className="size-4" />
             </Button>
             <Button
+              aria-label="Última página"
               variant="outline"
               size="icon-sm"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
+              onClick={() =>
+                isServerPaginated
+                  ? goToPage(pageCount - 1)
+                  : table.setPageIndex(table.getPageCount() - 1)
+              }
+              disabled={!canNextPage}
             >
               <ChevronsRight className="size-4" />
             </Button>
@@ -162,6 +307,3 @@ export function DataTable<TData, TValue>({
     </div>
   );
 }
-
-
-

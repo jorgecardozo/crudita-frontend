@@ -1,8 +1,7 @@
-
 "use client";
 
-import Link from "next/link";
 import { Plus } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 interface CreateButtonProps {
@@ -20,7 +19,3 @@ export function CreateButton({ href, label }: CreateButtonProps) {
     </Button>
   );
 }
-
-
-
-

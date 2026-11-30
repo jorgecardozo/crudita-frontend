@@ -1,18 +1,13 @@
+import { redirect } from "next/navigation";
 
-import { SupervisorForm } from "../components/supervisor-form";
-import { mockManagers } from "@/lib/mock-data";
-
-// TODO: Replace mock data with real BFF call → getManagers()
-
-export default async function NewSupervisorPage() {
-  const managerOptions = mockManagers.map((m) => ({
-    label: `${m.lastName}, ${m.firstName}`,
-    value: String(m.id),
-  }));
-
-  return <SupervisorForm managerOptions={managerOptions} mode="create" />;
+/**
+ * "New Supervisor" page — redirects back to the list.
+ *
+ * Supervisors are sourced from an external gRPC user service and cannot be created from this frontend.
+ *
+ * This route is preserved so it can be replaced with a real form if the backend adds supervisor
+ * creation support in the future.
+ */
+export default function NewSupervisorPage() {
+  redirect("/supervisors");
 }
-
-
-
-

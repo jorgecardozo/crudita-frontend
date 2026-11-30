@@ -1,45 +1,58 @@
+// Components
 
-import { notFound } from "next/navigation";
-import { OfficerForm } from "../../components/officer-form";
-import { mockOfficers, mockSupervisors } from "@/lib/mock-data";
+// Libs
+import { withCurrentOption } from "@/lib/combobox-options";
+import { getSupervisorsForCombobox } from "../../../supervisors/actions";
+import { fetchOfficerSupervisors } from "../../_services/officer.service";
+import { ReassignSupervisorForm } from "../../components/reassign-supervisor-form";
 
-// TODO: Replace mock data with real BFF calls → getOfficerById(id), getActiveSupervisors()
-
+/**
+ * Officer edit page — currently serves the "Reassign Supervisor" flow.
+ * TODO: Expand to full officer editing when backend supports field updates.
+ */
 export default async function EditOfficerPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const officer = mockOfficers.find((o) => o.id === Number(id));
 
-  if (!officer) {
-    notFound();
-  }
+  const [assignments, supervisorResult] = await Promise.all([
+    fetchOfficerSupervisors(id).catch(() => []),
+    getSupervisorsForCombobox(),
+  ]);
 
-  const supervisorOptions = mockSupervisors
-    .filter((s) => s.status === "ACTIVE")
-    .map((s) => ({
-      label: `${s.lastName}, ${s.firstName}`,
-      value: String(s.id),
-    }));
+  const current = assignments.find((a) => !a.end_date);
+  const officer = current?.user;
+  const supervisor = current?.related_user ?? current?.user;
+
+  const officerName = officer
+    ? `${officer.last_name}, ${officer.first_name}`
+    : "—";
+
+  const currentSupervisorName = supervisor
+    ? `${supervisor.last_name}, ${supervisor.first_name}`
+    : "Sin supervisor asignado";
+
+  const currentSupervisorId = current?.related_user?.id ?? null;
+
+  // Keep the current assignee selectable even when filtered out of the options
+  // (e.g. no longer in CONFIRMADO status) so the combobox stays preselected.
+  const supervisorOptions = withCurrentOption(
+    supervisorResult.success ? supervisorResult.data : [],
+    currentSupervisorId,
+    currentSupervisorName,
+  );
 
   return (
-    <OfficerForm
-      defaultValues={{
-        fileNumber: officer.fileNumber,
-        lastName: officer.lastName,
-        firstName: officer.firstName,
-        supervisorId: String(officer.supervisor.id),
-        effectiveDate: officer.effectiveDate,
-        status: officer.status,
-      }}
+    <ReassignSupervisorForm
+      officerId={id}
+      officerName={officerName}
+      officerLegajo={id} // TODO: fetch real legajo if an officer-by-id endpoint becomes available
+      currentSupervisorName={currentSupervisorName}
+      currentSupervisorStartDate={current?.start_date ?? null}
+      currentSupervisorId={currentSupervisorId}
       supervisorOptions={supervisorOptions}
-      mode="edit"
     />
   );
 }
-
-
-
-

@@ -1,27 +1,28 @@
-
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import type { Officer } from "@/lib/types";
-import { SortableHeader } from "@/components/ui/data-table/sortable-header";
+import { MoreHorizontal, Pencil, UserRoundCog } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SortableHeader } from "@/components/ui/data-table/sortable-header";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Pencil, ToggleLeft, UserRoundCog } from "lucide-react";
-import { format } from "date-fns";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { ROUTES } from "@/lib/routes";
+import type { OfficerRow } from "@/lib/types";
+import {
+  ACTION_ASSIGN_SUPERVISOR,
+  ACTION_CHANGE_SUPERVISOR,
+} from "@/lib/ui-labels";
 
-// Actions cell needs hooks → extracted to a component
-function OfficerActions({ officer }: { officer: Officer }) {
+function OfficerActions({ officer }: { officer: OfficerRow }) {
   const router = useRouter();
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -32,80 +33,69 @@ function OfficerActions({ officer }: { officer: Officer }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem
-          onClick={() => router.push(`/officers/${officer.id}/edit`)}
+          onClick={() => {
+            // TODO: Navigate to edit or open edit dialog when backend supports it
+            toast.info(
+              "Edición de oficial pendiente — datos provenientes de gRPC.",
+            );
+          }}
         >
           <Pencil className="mr-2 size-3.5" />
           Editar
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={() => {
-            // TODO: Replace with real server action → toggleOfficerStatus
-            toast.success(
-              officer.status === "ACTIVE"
-                ? `Oficial ${officer.lastName} inhabilitado`
-                : `Oficial ${officer.lastName} habilitado`,
-            );
-          }}
-        >
-          <ToggleLeft className="mr-2 size-3.5" />
-          {officer.status === "ACTIVE" ? "Inhabilitar" : "Habilitar"}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={() => {
-            // TODO: Replace with real reassign-supervisor flow
-            toast.info("Funcionalidad de cambio de supervisor próximamente.");
-          }}
+          onClick={() => router.push(ROUTES.OFFICER_EDIT(officer.id))}
         >
           <UserRoundCog className="mr-2 size-3.5" />
-          Cambiar Supervisor
+          {officer.supervisorName
+            ? ACTION_CHANGE_SUPERVISOR
+            : ACTION_ASSIGN_SUPERVISOR}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-export const officerColumns: ColumnDef<Officer>[] = [
+export const officerColumns: ColumnDef<OfficerRow>[] = [
   {
-    accessorKey: "fileNumber",
+    accessorKey: "id",
+    header: ({ column }) => <SortableHeader column={column} label="DNI" />,
+  },
+  {
+    accessorKey: "cuitl",
+    header: ({ column }) => <SortableHeader column={column} label="Cuitl" />,
+  },
+  {
+    accessorKey: "legajo",
+    header: ({ column }) => <SortableHeader column={column} label="Legajo" />,
+  },
+  {
+    id: "fullName",
+    accessorFn: (row) => `${row.lastName}, ${row.firstName}`,
     header: ({ column }) => (
-      <SortableHeader column={column} label="Legajo" />
+      <SortableHeader column={column} label="Nombre y apellido" />
+    ),
+    cell: ({ row }) => (
+      <Link
+        className="font-medium text-blue-600 hover:underline"
+        href={ROUTES.OFFICER_DETAIL(row.original.id)}
+      >
+        {row.original.lastName}, {row.original.firstName}
+      </Link>
     ),
   },
   {
-    accessorKey: "lastName",
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Apellido/s" />
-    ),
-  },
-  {
-    accessorKey: "firstName",
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Nombre/s" />
-    ),
-  },
-  {
-    accessorKey: "supervisor",
+    accessorKey: "supervisorName",
     header: "Supervisor",
-    cell: ({ row }) => {
-      const sup = row.original.supervisor;
-      return `${sup.lastName}, ${sup.firstName}`;
-    },
   },
   {
-    accessorKey: "effectiveDate",
-    header: "Fecha Efectiva",
-    cell: ({ row }) =>
-      format(new Date(row.original.effectiveDate), "dd/MM/yyyy"),
-  },
-  {
-    accessorKey: "status",
+    accessorKey: "enabled",
     header: "Estado",
     cell: ({ row }) => {
-      const active = row.original.status === "ACTIVE";
+      const enabled = row.original.enabled;
       return (
-        <Badge variant={active ? "default" : "secondary"}>
-          {active ? "Activo" : "Inactivo"}
+        <Badge variant={enabled ? "success" : "secondary"}>
+          {enabled ? "Activo" : "Inactivo"}
         </Badge>
       );
     },
@@ -116,6 +106,3 @@ export const officerColumns: ColumnDef<Officer>[] = [
     cell: ({ row }) => <OfficerActions officer={row.original} />,
   },
 ];
-
-
-

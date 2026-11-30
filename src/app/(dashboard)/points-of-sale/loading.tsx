@@ -1,7 +1,6 @@
+// Components
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 
 export default function PointsOfSaleLoading() {
-  return <div className="animate-pulse p-4">Loading points of sale...</div>;
+  return <PageSkeleton titleWidth="w-48" createButton rows={8} columns={9} />;
 }
-
-
-

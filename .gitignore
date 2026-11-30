@@ -1,4 +1,3 @@
-
 # Logs
 logs
 *.log
@@ -19,7 +18,7 @@ dist-ssr
 .idea
 .DS_Store
 *.suo
-*.ntvs*
+.ntvs
 *.njsproj
 *.sln
 *.sw?
@@ -29,6 +28,30 @@ dist-ssr
 .env*.local
 build
 public/build
+next-env.d.ts
 
+# Generated at build time from git metadata (scripts/generate-version.js) —
+# regenerated fresh on every build/deploy, never a source-of-truth file.
+.version/
 
+# Jira drafts locales (no commitear)
+.jira-drafts/
 
+# Devin local config (por usuario, no versionar)
+.devin/
+
+# Test coverage and TS build info
+coverage
+*.lcov
+.vitest/
+*.tsbuildinfo
+
+# OS / editor junk
+Thumbs.db
+*.tmp
+
+# Stray temp files (e.g. agent/tooling scratch output)
+*confluence_current_body.html
+
+# Agent/skill generated docs (plans, brainstorms, solutions) — local only
+docs/

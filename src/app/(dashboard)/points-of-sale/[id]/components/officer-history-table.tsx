@@ -1,0 +1,84 @@
+"use client";
+
+// Libraries
+import type { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
+
+// Components
+import { Badge } from "@/components/ui/badge";
+import { DataTable } from "@/components/ui/data-table/data-table";
+
+// Libs
+import { ROUTES } from "@/lib/routes";
+// Types
+import type { UserAssignmentDto, UserGrpcDto } from "@/lib/types";
+import { LABEL_NO, LABEL_VIGENTE, LABEL_YES } from "@/lib/ui-labels";
+
+function fullName(user?: UserGrpcDto | null) {
+  return user ? `${user.last_name}, ${user.first_name}` : "—";
+}
+
+function displayDate(value?: string | null) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat("es-AR").format(date);
+}
+
+const columns: ColumnDef<UserAssignmentDto>[] = [
+  {
+    id: "officer",
+    header: "Oficial asignado",
+    accessorFn: (assignment) => fullName(assignment.officer),
+    cell: ({ row }) =>
+      row.original.officer ? (
+        <Link
+          className="text-blue-600 hover:underline"
+          href={ROUTES.OFFICER_DETAIL(row.original.officer.id)}
+        >
+          {fullName(row.original.officer)}
+        </Link>
+      ) : (
+        "—"
+      ),
+  },
+  {
+    id: "start_date",
+    header: "Fecha inicio",
+    accessorFn: (assignment) => assignment.start_date,
+    cell: ({ row }) => displayDate(row.original.start_date),
+  },
+  {
+    id: "end_date",
+    header: "Fecha fin",
+    accessorFn: (assignment) => assignment.end_date,
+    cell: ({ row }) => displayDate(row.original.end_date),
+  },
+  {
+    id: "status",
+    header: LABEL_VIGENTE,
+    accessorFn: (assignment) => (assignment.end_date ? LABEL_NO : LABEL_YES),
+    cell: ({ row }) => (
+      <Badge variant={!row.original.end_date ? "success" : "secondary"}>
+        {!row.original.end_date ? LABEL_YES : LABEL_NO}
+      </Badge>
+    ),
+  },
+];
+
+export function OfficerHistoryTable({
+  assignments,
+}: {
+  assignments: UserAssignmentDto[];
+}) {
+  return (
+    <DataTable
+      columns={columns}
+      data={assignments}
+      emptyMessage="Sin oficiales asignados."
+      pageParam="hist_page"
+      sizeParam="hist_size"
+    />
+  );
+}

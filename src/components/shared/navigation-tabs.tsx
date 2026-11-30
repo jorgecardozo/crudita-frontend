@@ -1,6 +1,5 @@
-
 "use client";
-// In Crudita, each tab is a Next.js *route* (/supervisors, /officers, etc.).
+// In Crudita, each tab is a Next.js route (/supervisors, /officers, etc.).
 // This wrapper syncs the active tab with the URL so the
 // browser's address bar is always the single source of truth.
 
@@ -31,7 +30,7 @@ export function NavigationTabs({
   const pathname = usePathname();
   const router = useRouter();
 
-  // `startsWith` handles nested routes (e.g. /supervisors/123 still highlights "Supervisores").
+  // startsWith handles nested routes (e.g. /supervisors/123 still highlights "Supervisores").
   const activeTab =
     tabs.find((t) => pathname.startsWith(t.href))?.href ?? tabs[0].href;
 
@@ -51,7 +50,7 @@ export function NavigationTabs({
               // ── Inactive tab style ──
               "bg-red-50 text-red-900/60 hover:text-red-900/60 cursor-pointer",
               // ── Active tab style ──
-              // data-active: is the Tailwind v4 modifier that matches Radix's `data-active` attribute.
+              // data-active: is the Tailwind v4 modifier that matches Radix's data-active attribute.
               "data-active:bg-linear-to-r data-active:from-red-600 data-active:to-red-400",
               "data-active:text-white data-active:hover:text-white data-active:shadow-md data-active:border-transparent",
             )}
@@ -63,6 +62,3 @@ export function NavigationTabs({
     </Tabs>
   );
 }
-
-
-

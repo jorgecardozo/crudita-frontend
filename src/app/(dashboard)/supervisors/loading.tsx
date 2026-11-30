@@ -1,9 +1,6 @@
+// Components
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 
-// Suspense fallback — shown while the supervisors page loads
-// TODO: Skeleton table component
 export default function SupervisorsLoading() {
-  return <div className="animate-pulse p-4">Loading supervisors...</div>;
+  return <PageSkeleton titleWidth="w-44" rows={6} columns={6} />;
 }
-
-
-

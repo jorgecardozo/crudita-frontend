@@ -1,13 +1,12 @@
-
 import { Suspense } from "react";
-import { PointsOfSaleTable } from "./components/pos-table";
-import { POS_FILTERS } from "./components/pos-filters";
-import { FilterPanel } from "@/components/shared/filter-panel";
+import { ApiErrorBanner } from "@/components/shared/api-error-banner";
 import { CreateButton } from "@/components/shared/create-button";
-import { mockPointsOfSale } from "@/lib/mock-data";
-import type { PointOfSale } from "@/lib/types";
-
-// TODO: Replace mock data with real BFF call → getPointsOfSaleAction(searchParams)
+import { FilterPanel } from "@/components/shared/filter-panel";
+import { getConfig } from "@/lib/config";
+import { STATUS_FILTER_VALUES } from "@/lib/status-filter.constants";
+import { getPointsOfSaleAction } from "./actions";
+import { POS_FILTERS } from "./components/pos-filters";
+import { PointsOfSaleTable } from "./components/pos-table";
 
 export default async function PointsOfSalePage({
   searchParams,
@@ -16,35 +15,27 @@ export default async function PointsOfSalePage({
 }) {
   const params = await searchParams;
 
-  // ── Mock filtering ──
-  let data: PointOfSale[] = mockPointsOfSale;
+  const active =
+    params.status === STATUS_FILTER_VALUES.ACTIVE
+      ? true
+      : params.status === STATUS_FILTER_VALUES.INACTIVE
+        ? false
+        : undefined;
+  const query = typeof params.query === "string" ? params.query : undefined;
+  const page = typeof params.page === "string" ? Number(params.page) : 0;
+  const size = typeof params.size === "string" ? Number(params.size) : 10;
 
-  const statusFilter = typeof params.status === "string" ? params.status : undefined;
-  if (statusFilter) {
-    data = data.filter((p) => p.status === statusFilter);
-  }
-  const cuitFilter = typeof params.cuit === "string" ? params.cuit : undefined;
-  if (cuitFilter) {
-    data = data.filter((p) => p.cuit.includes(cuitFilter));
-  }
-  const businessNameFilter = typeof params.businessName === "string" ? params.businessName : undefined;
-  if (businessNameFilter) {
-    data = data.filter((p) =>
-      p.businessName.toLowerCase().includes(businessNameFilter.toLowerCase()),
-    );
-  }
-  const prescriptorFilter = typeof params.prescriptorCode === "string" ? params.prescriptorCode : undefined;
-  if (prescriptorFilter) {
-    data = data.filter((p) =>
-      p.prescriptorCode.toLowerCase().includes(prescriptorFilter.toLowerCase()),
-    );
-  }
-  const provinceFilter = typeof params.province === "string" ? params.province : undefined;
-  if (provinceFilter) {
-    data = data.filter((p) =>
-      p.province.toLowerCase().includes(provinceFilter.toLowerCase()),
-    );
-  }
+  const [result, { flags }] = await Promise.all([
+    getPointsOfSaleAction({ active, query, page, size }),
+    getConfig(),
+  ]);
+  const data = result.success ? result.data : [];
+  const totalPages = result.success ? result.totalPages : 0;
+  const currentPage = result.success ? result.currentPage : 0;
+  // AppConfig FrontFeatureFlags -> allowMultiplePosDocuments. Off by
+  // default: a point of sale holds at most one document unless explicitly
+  // enabled, without needing a redeploy to toggle either way.
+  const allowMultipleDocuments = flags.allowMultiplePosDocuments === true;
 
   return (
     <section className="space-y-4">
@@ -57,15 +48,26 @@ export default async function PointsOfSalePage({
       >
         <FilterPanel
           filters={POS_FILTERS}
-          headerActions={<CreateButton href="/points-of-sale/new" label="Nuevo Punto de Venta" />}
+          headerActions={
+            <CreateButton
+              href="/points-of-sale/new"
+              label="Nuevo Punto de Venta"
+            />
+          }
         >
           <h1 className="text-2xl font-bold">Puntos de Venta</h1>
         </FilterPanel>
       </Suspense>
-      <PointsOfSaleTable data={data} />
+      {!result.success && (
+        <ApiErrorBanner message={result.error} errorType={result.errorType} />
+      )}
+      <PointsOfSaleTable
+        data={data}
+        pageCount={totalPages}
+        currentPage={currentPage}
+        pageSize={size}
+        allowMultipleDocuments={allowMultipleDocuments}
+      />
     </section>
   );
 }
-
-
-

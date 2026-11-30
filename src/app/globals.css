@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -46,16 +45,20 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   /* Santander brand tokens */
-  --color-santander: #EC0000;
-  --color-santander-dark: #CC0000;
-  --color-santander-light: #FF1A1A;
-}
-
-body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-santander: #ec0000;
+  --color-santander-dark: #cc0000;
+  --color-santander-light: #ff1a1a;
 }
 
 :root {
+  /* TEMPORARY fallback: lib/fonts.ts normally sets this via next/font/local
+     from the licensed SantanderTextW05 .woff2 files, which aren't checked
+     into the repo (binary assets, never part of the WhatsApp text backup)
+     and are currently missing from src/assets/fonts/ (only a .gitkeep).
+     Drop the real files in and restore the localFont() call in fonts.ts to
+     replace this system-font stack with the real corporate typeface. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -135,5 +138,3 @@ body {
     @apply font-sans;
   }
 }
-
-
