@@ -27,6 +27,10 @@ import { cn } from "@/lib/utils";
 interface NavSubLink {
   label: string;
   href: string;
+  /** A per-record detail page (e.g. /officers/106) inlines this exact same
+   * "historial" section, so it should highlight this sub-item too, not
+   * just the global route itself. */
+  matchDetail?: RegExp;
 }
 
 interface NavLink {
@@ -61,6 +65,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Historial de Supervisores",
             href: ROUTES.SUPERVISOR_ASSIGNMENT_HISTORY,
+            matchDetail: /^\/officers\/\d+$/,
           },
         ],
       },
@@ -78,6 +83,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Historial de Puntos de Venta",
             href: ROUTES.POS_ASSIGNMENT_HISTORY,
+            matchDetail: /^\/points-of-sale\/\d+$/,
           },
         ],
       },
@@ -216,7 +222,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                   type="button"
                   onClick={() => toggleSection(section.title)}
                   className={cn(
-                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-bold uppercase tracking-wide text-lupita-blue transition-all hover:bg-foreground/8",
+                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-bold uppercase tracking-wide text-lupita-blue transition-all hover:bg-lupita-blue/10",
                     "w-full px-3",
                     "lg:w-11 lg:px-0",
                     "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:px-3",
@@ -232,9 +238,17 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                     )}
                   />
                 </button>
-                {open && (
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="overflow-hidden"
+                    >
                   <div className="mt-1 space-y-1">
-                    {section.items.map((item) => {
+                    {section.items.map((item, itemIndex) => {
                       const hasChildren = Boolean(item.children?.length);
                       const active = pathname.startsWith(item.href);
                       const itemOpen = !collapsedItems[item.href];
@@ -254,7 +268,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                         "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
                         active
                           ? "bg-primary text-primary-foreground"
-                          : "text-sidebar-foreground hover:bg-foreground/8 hover:text-sidebar-foreground",
+                          : "text-sidebar-foreground hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
                       );
                       const rowContent = (
                         <>
@@ -287,7 +301,17 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                         </>
                       );
                       return (
-                        <div key={item.href}>
+                        <motion.div
+                          key={item.href}
+                          initial={{ x: -20, opacity: 0 }}
+                          animate={{ x: 0, opacity: 1 }}
+                          exit={{ x: -20, opacity: 0 }}
+                          transition={{
+                            delay: itemIndex * 0.05,
+                            type: "spring",
+                            stiffness: 300,
+                          }}
+                        >
                         {hasChildren ? (
                           // Oficiales/Puntos de Venta already have an
                           // "Inicio" child pointing at this same href, so
@@ -330,7 +354,10 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                                   <div className="mt-1 space-y-1">
                                     {item.children?.map((child, childIndex) => {
                                       const childActive =
-                                        pathname === child.href;
+                                        pathname === child.href ||
+                                        Boolean(
+                                          child.matchDetail?.test(pathname),
+                                        );
                                       return (
                                         <motion.div
                                           key={child.href}
@@ -349,7 +376,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                                               "ml-8 block truncate rounded-lg border px-3 py-2 text-sm transition-all hover:translate-x-1",
                                               childActive
                                                 ? "border-lupita-blue-border bg-background font-bold text-lupita-blue"
-                                                : "border-transparent text-muted-foreground hover:bg-foreground/8 hover:text-sidebar-foreground",
+                                                : "border-transparent text-muted-foreground hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
                                             )}
                                           >
                                             {child.label}
@@ -363,11 +390,13 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                             </AnimatePresence>
                           </div>
                         )}
-                        </div>
+                        </motion.div>
                       );
                     })}
                   </div>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
@@ -404,7 +433,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
             type="button"
             onClick={handleSignOut}
             className={cn(
-              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-foreground/8 hover:text-sidebar-foreground",
+              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
               "w-full justify-start px-3",
               "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
               "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
