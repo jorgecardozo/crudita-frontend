@@ -14,7 +14,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Libs
 import BySantander from "@/assets/icons/bySantander.svg";
@@ -109,6 +109,22 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
   const [collapsedItems, setCollapsedItems] = useState<Record<string, boolean>>(
     {},
   );
+  // The rail's width is pure CSS (group-hover), so this is the one place
+  // that mirrors it into JS: closing a section unmounts its items, and the
+  // collapsed icon rail reuses those same elements (no separate markup for
+  // "icon only" vs "expanded"), so a closed section lost its icons there
+  // too — the rail has no label/chevron to close a section with anyway, so
+  // it should always show every icon regardless of collapsedSections.
+  const [isHovering, setIsHovering] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    setIsDesktop(mql.matches);
+    const onChange = () => setIsDesktop(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+  const isRailCollapsed = isDesktop && !isHovering;
 
   const handleSignOut = () => {
     void signOutAction();
@@ -134,6 +150,8 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
 
   return (
     <aside
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => setIsHovering(false)}
       className={cn(
         "group/sidebar fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-sidebar-border bg-sidebar shadow-sm transition-[width] duration-200 ease-out",
         "lg:w-20 lg:hover:w-72",
@@ -210,7 +228,9 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
             side is what actually centers a 44px (w-11) box in 80px. */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 lg:px-[18px] lg:group-hover/sidebar:px-3">
           {visibleSections.map((section, index) => {
-            const open = query ? true : !collapsedSections[section.title];
+            const open = query
+              ? true
+              : isRailCollapsed || !collapsedSections[section.title];
             return (
               <div
                 key={section.title}
