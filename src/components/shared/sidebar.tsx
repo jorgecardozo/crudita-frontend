@@ -373,7 +373,15 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                                           <Link
                                             href={child.href}
                                             className={cn(
-                                              "ml-8 block truncate rounded-lg border px-3 py-2 text-sm transition-all hover:translate-x-1",
+                                              // No hover:translate-x-1 here
+                                              // (unlike the icon rows above):
+                                              // this pill's right edge sits
+                                              // right at its overflow-hidden
+                                              // ancestor's boundary, so a 4px
+                                              // nudge pushed its border past
+                                              // it — clipping the rounded
+                                              // corner into a visible "cut".
+                                              "ml-8 block truncate rounded-lg border px-3 py-2 text-sm transition-all",
                                               childActive
                                                 ? "border-lupita-blue-border bg-background font-bold text-lupita-blue"
                                                 : "border-transparent text-muted-foreground hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
