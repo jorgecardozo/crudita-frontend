@@ -1,13 +1,18 @@
 "use client";
 
 // Libraries
-import { LogOut, Store, UserCog, Users as UsersIcon } from "lucide-react";
+import {
+  ChevronDown,
+  LogOut,
+  Search,
+  Store,
+  UserCog,
+  Users as UsersIcon,
+} from "lucide-react";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import Link from "next/link";
-
-// Components
-// (none — this file is the primitive the dashboard layout consumes)
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 // Libs
 import BySantander from "@/assets/icons/bySantander.svg";
@@ -17,16 +22,39 @@ import type { SessionUser } from "@/lib/auth/session";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
-interface NavItem {
+interface NavLink {
   label: string;
   href: string;
   icon: typeof UsersIcon;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { label: "Supervisores", href: ROUTES.SUPERVISORS, icon: UsersIcon },
-  { label: "Oficiales", href: ROUTES.OFFICERS, icon: UserCog },
-  { label: "Puntos de Venta", href: ROUTES.POINTS_OF_SALE, icon: Store },
+interface NavSection {
+  title: string;
+  items: NavLink[];
+}
+
+/**
+ * Grouped by domain, not by route nesting: "historial" (supervisor/officer/
+ * POS assignment history) isn't its own route — it's sections rendered
+ * inside a specific record's detail page (officers/[id], points-of-sale/
+ * [id]), reached by clicking into that one record, not a standalone sidebar
+ * destination. These two groups are the reasonable top-level split given
+ * what's actually routable today.
+ */
+const NAV_SECTIONS: NavSection[] = [
+  {
+    title: "Gestión de personal",
+    items: [
+      { label: "Supervisores", href: ROUTES.SUPERVISORS, icon: UsersIcon },
+      { label: "Oficiales", href: ROUTES.OFFICERS, icon: UserCog },
+    ],
+  },
+  {
+    title: "Red comercial",
+    items: [
+      { label: "Puntos de Venta", href: ROUTES.POINTS_OF_SALE, icon: Store },
+    ],
+  },
 ];
 
 /**
@@ -40,10 +68,27 @@ const NAV_ITEMS: NavItem[] = [
  */
 export function Sidebar({ user }: { user: SessionUser | null }) {
   const pathname = usePathname();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [collapsedSections, setCollapsedSections] = useState<
+    Record<string, boolean>
+  >({});
 
   const handleSignOut = () => {
     void signOutAction();
   };
+
+  const toggleSection = (title: string) =>
+    setCollapsedSections((prev) => ({ ...prev, [title]: !prev[title] }));
+
+  const query = searchQuery.trim().toLowerCase();
+  const visibleSections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: query
+      ? section.items.filter((item) =>
+          item.label.toLowerCase().includes(query),
+        )
+      : section.items,
+  })).filter((section) => section.items.length > 0);
 
   return (
     <aside
@@ -52,7 +97,14 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
         "lg:w-20 lg:hover:w-72",
       )}
     >
-      <div className="flex h-full w-72 flex-col overflow-hidden">
+      {/* Clips the fixed-width (w-72) content column down to the aside's
+          CURRENT width (80px collapsed, 288px on hover) — this wrapper
+          tracks that width (w-full) and is the one with overflow-hidden,
+          not the content column itself. Without this middle layer the
+          content column just overflows the collapsed rail instead of
+          being clipped by it (the bug the "C" badge fix didn't catch). */}
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex h-full w-72 flex-col">
         {/* ── Brand ──
             crudita.svg is a wordmark (94x31, the word "Crudita" already
             drawn as SVG text), not a square mark — squeezing it into the
@@ -74,27 +126,67 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
           </div>
         </div>
 
-        {/* ── Nav items ── */}
-        <nav className="flex-1 space-y-1 px-3">
-          {NAV_ITEMS.map((item) => {
-            const active = pathname.startsWith(item.href);
-            const Icon = item.icon;
+        {/* ── Search ── */}
+        <div className="px-3 pb-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar menú..."
+              className="w-full rounded-lg border border-sidebar-border bg-background py-2 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
+            />
+          </div>
+        </div>
+
+        {/* ── Nav sections ── */}
+        <nav className="flex-1 space-y-4 overflow-y-auto px-3">
+          {visibleSections.map((section) => {
+            const open = query ? true : !collapsedSections[section.title];
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              <div key={section.title}>
+                <button
+                  type="button"
+                  onClick={() => toggleSection(section.title)}
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-sidebar-accent"
+                >
+                  <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+                    {section.title}
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      "size-4 shrink-0 opacity-0 transition-[opacity,transform] duration-200 lg:group-hover/sidebar:opacity-100",
+                      !open && "-rotate-90",
+                    )}
+                  />
+                </button>
+                {open && (
+                  <div className="mt-1 space-y-1">
+                    {section.items.map((item) => {
+                      const active = pathname.startsWith(item.href);
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className={cn(
+                            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                            active
+                              ? "bg-primary text-primary-foreground"
+                              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                          )}
+                        >
+                          <Icon className="size-5 shrink-0" />
+                          <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+                            {item.label}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
                 )}
-              >
-                <Icon className="size-5 shrink-0" />
-                <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-                  {item.label}
-                </span>
-              </Link>
+              </div>
             );
           })}
         </nav>
@@ -131,6 +223,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
               Cerrar sesión
             </span>
           </button>
+        </div>
         </div>
       </div>
     </aside>
