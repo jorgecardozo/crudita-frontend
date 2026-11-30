@@ -270,9 +270,15 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                             {item.label}
                           </span>
                           {hasChildren && (
+                            // ml-auto only once expanded: margin:auto wins
+                            // over justify-center even at width-0, so
+                            // applying it unconditionally ate all the free
+                            // space in the collapsed 44px box and shoved
+                            // the icon+label group against the left edge
+                            // instead of leaving it centered.
                             <ChevronDown
                               className={cn(
-                                "ml-auto h-4 w-0 shrink-0 overflow-hidden opacity-0 transition-[opacity,transform,width] duration-200 lg:group-hover/sidebar:w-4 lg:group-hover/sidebar:opacity-100",
+                                "h-4 w-0 shrink-0 overflow-hidden opacity-0 transition-[opacity,transform,width] duration-200 lg:group-hover/sidebar:ml-auto lg:group-hover/sidebar:w-4 lg:group-hover/sidebar:opacity-100",
                                 !itemOpen && "-rotate-90",
                               )}
                             />
