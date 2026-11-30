@@ -1,6 +1,7 @@
 "use client";
 
 // Libraries
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
   ChevronsLeft,
@@ -215,7 +216,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                   type="button"
                   onClick={() => toggleSection(section.title)}
                   className={cn(
-                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-bold uppercase tracking-wide text-lupita-blue transition-all hover:bg-table-header",
+                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-bold uppercase tracking-wide text-lupita-blue transition-all hover:bg-foreground/8",
                     "w-full px-3",
                     "lg:w-11 lg:px-0",
                     "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:px-3",
@@ -253,7 +254,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                         "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
                         active
                           ? "bg-primary text-primary-foreground"
-                          : "text-sidebar-foreground hover:bg-table-header hover:text-sidebar-foreground",
+                          : "text-sidebar-foreground hover:bg-foreground/8 hover:text-sidebar-foreground",
                       );
                       const rowContent = (
                         <>
@@ -307,28 +308,59 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                             {rowContent}
                           </Link>
                         )}
-                        {hasChildren && itemOpen && (
+                        {hasChildren && (
                           // Pure text, no icon to keep centered while
                           // collapsed — a plain opacity fade is enough
-                          // here, unlike the icon links above.
-                          <div className="mt-1 space-y-1 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-                            {item.children?.map((child) => {
-                              const childActive = pathname === child.href;
-                              return (
-                                <Link
-                                  key={child.href}
-                                  href={child.href}
-                                  className={cn(
-                                    "ml-8 block truncate rounded-lg border px-3 py-2 text-sm transition-all hover:translate-x-1",
-                                    childActive
-                                      ? "border-lupita-blue-border bg-background font-bold text-lupita-blue"
-                                      : "border-transparent text-muted-foreground hover:bg-table-header hover:text-sidebar-foreground",
-                                  )}
+                          // here, unlike the icon links above. This outer
+                          // div's opacity is CSS-only (rail collapsed vs.
+                          // expanded) — kept separate from the open/close
+                          // animation below so framer-motion's own inline
+                          // opacity style (set on the inner motion.div)
+                          // doesn't fight with it and win via specificity.
+                          <div className="opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+                            <AnimatePresence initial={false}>
+                              {itemOpen && (
+                                <motion.div
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: "auto" }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  transition={{ duration: 0.3 }}
+                                  className="overflow-hidden"
                                 >
-                                  {child.label}
-                                </Link>
-                              );
-                            })}
+                                  <div className="mt-1 space-y-1">
+                                    {item.children?.map((child, childIndex) => {
+                                      const childActive =
+                                        pathname === child.href;
+                                      return (
+                                        <motion.div
+                                          key={child.href}
+                                          initial={{ x: -20, opacity: 0 }}
+                                          animate={{ x: 0, opacity: 1 }}
+                                          exit={{ x: -20, opacity: 0 }}
+                                          transition={{
+                                            delay: childIndex * 0.05,
+                                            type: "spring",
+                                            stiffness: 300,
+                                          }}
+                                        >
+                                          <Link
+                                            href={child.href}
+                                            className={cn(
+                                              "ml-8 block truncate rounded-lg border px-3 py-2 text-sm transition-all hover:translate-x-1",
+                                              childActive
+                                                ? "border-lupita-blue-border bg-background font-bold text-lupita-blue"
+                                                : "border-transparent text-muted-foreground hover:bg-foreground/8 hover:text-sidebar-foreground",
+                                            )}
+                                          >
+                                            {child.label}
+                                          </Link>
+                                        </motion.div>
+                                      );
+                                    })}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
                           </div>
                         )}
                         </div>
@@ -372,7 +404,7 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
             type="button"
             onClick={handleSignOut}
             className={cn(
-              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-table-header hover:text-sidebar-foreground",
+              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-foreground/8 hover:text-sidebar-foreground",
               "w-full justify-start px-3",
               "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
               "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
