@@ -22,7 +22,7 @@ export function SortableHeader<TData, TValue>({
     <Button
       variant="ghost"
       size="sm"
-      className={cn("-ml-3 h-8 font-medium", className)}
+      className={cn("-ml-3 h-8 font-bold text-lupita-blue", className)}
       onClick={() => column.toggleSorting(sorted === "asc")}
     >
       {label}

@@ -70,8 +70,12 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-bold whitespace-nowrap text-lupita-blue [&:has([role=checkbox])]:pr-0",
-        "[&:not(:last-child)]:border-r [&:not(:last-child)]:border-lupita-blue-border",
+        // A short centered "pipe" (lupita-frontend's divider), not a
+        // full-height rule: an absolute after-pseudo-element sized to half
+        // the cell's height instead of a border, which would run edge to
+        // edge of the row.
+        "relative h-10 px-2 text-left align-middle font-bold whitespace-nowrap text-lupita-blue [&:has([role=checkbox])]:pr-0",
+        "[&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:top-1/2 [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-1/2 [&:not(:last-child)]:after:w-px [&:not(:last-child)]:after:-translate-y-1/2 [&:not(:last-child)]:after:bg-lupita-blue-border [&:not(:last-child)]:after:content-['']",
         className,
       )}
       {...props}
