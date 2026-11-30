@@ -228,7 +228,15 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                 {open && (
                   <div className="mt-1 space-y-1">
                     {section.items.map((item) => {
-                      const active = pathname.startsWith(item.href);
+                      // An item with children (Oficiales, Puntos de Venta)
+                      // now behaves like a group header — "Inicio" is the
+                      // child pointing at this same href, so it already
+                      // carries the active fill. Giving the parent that
+                      // same solid red at the same time stacked two
+                      // identical-looking active blocks on top of each
+                      // other.
+                      const active =
+                        !item.children && pathname.startsWith(item.href);
                       const Icon = item.icon;
                       return (
                         <div key={item.href}>
