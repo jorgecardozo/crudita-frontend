@@ -53,11 +53,24 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
       )}
     >
       <div className="flex h-full w-72 flex-col overflow-hidden">
-        {/* ── Brand ── */}
+        {/* ── Brand ──
+            crudita.svg is a wordmark (94x31, the word "Crudita" already
+            drawn as SVG text), not a square mark — squeezing it into the
+            collapsed rail's icon slot distorted it. Collapsed state gets a
+            plain square badge instead (same pattern as lupita-frontend's
+            "L" badge); the real wordmark + bySantander.svg only render once
+            expanded, where there's room for their actual aspect ratio. */}
         <div className="flex items-center gap-3 px-5 pb-5 pt-6">
-          <Image src={CruditaLogo} alt="Crudita" className="h-8 w-8 shrink-0" />
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-xl font-bold text-primary-foreground shadow-sm">
+            C
+          </span>
           <div className="min-w-0 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-            <Image src={BySantander} alt="by Santander Consumer" className="h-4 w-auto" />
+            <Image src={CruditaLogo} alt="Crudita" className="h-6 w-auto" />
+            <Image
+              src={BySantander}
+              alt="by Santander Consumer"
+              className="mt-1 h-4 w-auto"
+            />
           </div>
         </div>
 
