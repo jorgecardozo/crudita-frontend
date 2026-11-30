@@ -99,6 +99,9 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
   const [collapsedSections, setCollapsedSections] = useState<
     Record<string, boolean>
   >({});
+  const [collapsedItems, setCollapsedItems] = useState<Record<string, boolean>>(
+    {},
+  );
 
   const handleSignOut = () => {
     void signOutAction();
@@ -106,6 +109,9 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
 
   const toggleSection = (title: string) =>
     setCollapsedSections((prev) => ({ ...prev, [title]: !prev[title] }));
+
+  const toggleItem = (href: string) =>
+    setCollapsedItems((prev) => ({ ...prev, [href]: !prev[href] }));
 
   const query = searchQuery.trim().toLowerCase();
   const matchesQuery = (item: NavLink) =>
@@ -228,30 +234,29 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                 {open && (
                   <div className="mt-1 space-y-1">
                     {section.items.map((item) => {
+                      const hasChildren = Boolean(item.children?.length);
                       const active = pathname.startsWith(item.href);
+                      const itemOpen = !collapsedItems[item.href];
                       const Icon = item.icon;
-                      return (
-                        <div key={item.href}>
-                        <Link
-                          href={item.href}
-                          className={cn(
-                            // The label span below keeps its layout width
-                            // even at opacity-0, so without fixing the
-                            // Link's OWN width too, the active pill stayed
-                            // wider than the rail and got hard-clipped by
-                            // its parent's overflow-hidden — a square edge
-                            // instead of the pill's own rounded corner.
-                            // Same w-11-collapsed / w-full-expanded dance
-                            // lupita-frontend uses for this exact reason.
-                            "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-all",
-                            "w-full justify-start px-3",
-                            "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
-                            "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
-                            active
-                              ? "bg-primary text-primary-foreground"
-                              : "text-sidebar-foreground hover:bg-table-header hover:text-sidebar-foreground",
-                          )}
-                        >
+                      const rowClassName = cn(
+                        // The label span below keeps its layout width
+                        // even at opacity-0, so without fixing the
+                        // row's OWN width too, the active pill stayed
+                        // wider than the rail and got hard-clipped by
+                        // its parent's overflow-hidden — a square edge
+                        // instead of the pill's own rounded corner.
+                        // Same w-11-collapsed / w-full-expanded dance
+                        // lupita-frontend uses for this exact reason.
+                        "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-all",
+                        "w-full justify-start px-3",
+                        "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
+                        "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
+                        active
+                          ? "bg-primary text-primary-foreground"
+                          : "text-sidebar-foreground hover:bg-table-header hover:text-sidebar-foreground",
+                      );
+                      const rowContent = (
+                        <>
                           <Icon className="size-5 shrink-0" />
                           {/* w-0 collapsed, not just opacity-0: this span's
                               text still occupies layout width at
@@ -264,20 +269,44 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                           <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
                             {item.label}
                           </span>
-                          {item.children && item.children.length > 0 && (
-                            // Static, not a toggle — the children below are
-                            // always shown, this just signals "this one has
-                            // a submenu, and it's open" the same way the
-                            // section header's chevron does.
-                            <ChevronDown className="ml-auto h-4 w-0 shrink-0 overflow-hidden opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-4 lg:group-hover/sidebar:opacity-100" />
+                          {hasChildren && (
+                            <ChevronDown
+                              className={cn(
+                                "ml-auto h-4 w-0 shrink-0 overflow-hidden opacity-0 transition-[opacity,transform,width] duration-200 lg:group-hover/sidebar:w-4 lg:group-hover/sidebar:opacity-100",
+                                !itemOpen && "-rotate-90",
+                              )}
+                            />
                           )}
-                        </Link>
-                        {item.children && item.children.length > 0 && (
+                        </>
+                      );
+                      return (
+                        <div key={item.href}>
+                        {hasChildren ? (
+                          // Oficiales/Puntos de Venta already have an
+                          // "Inicio" child pointing at this same href, so
+                          // once there are children this row stops
+                          // navigating and becomes a pure expand/collapse
+                          // toggle — same role as the section header button
+                          // above it, and it sidesteps nesting a <button>
+                          // (the chevron) inside an <a>.
+                          <button
+                            type="button"
+                            onClick={() => toggleItem(item.href)}
+                            className={rowClassName}
+                          >
+                            {rowContent}
+                          </button>
+                        ) : (
+                          <Link href={item.href} className={rowClassName}>
+                            {rowContent}
+                          </Link>
+                        )}
+                        {hasChildren && itemOpen && (
                           // Pure text, no icon to keep centered while
                           // collapsed — a plain opacity fade is enough
                           // here, unlike the icon links above.
                           <div className="mt-1 space-y-1 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-                            {item.children.map((child) => {
+                            {item.children?.map((child) => {
                               const childActive = pathname === child.href;
                               return (
                                 <Link
