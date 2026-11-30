@@ -174,7 +174,12 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                 <button
                   type="button"
                   onClick={() => toggleSection(section.title)}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-sidebar-accent"
+                  className={cn(
+                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-all hover:bg-sidebar-accent",
+                    "w-full px-3",
+                    "lg:w-11 lg:px-0",
+                    "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:px-3",
+                  )}
                 >
                   <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
                     {section.title}
@@ -196,7 +201,18 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                           key={item.href}
                           href={item.href}
                           className={cn(
-                            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                            // The label span below keeps its layout width
+                            // even at opacity-0, so without fixing the
+                            // Link's OWN width too, the active pill stayed
+                            // wider than the rail and got hard-clipped by
+                            // its parent's overflow-hidden — a square edge
+                            // instead of the pill's own rounded corner.
+                            // Same w-11-collapsed / w-full-expanded dance
+                            // lupita-frontend uses for this exact reason.
+                            "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-all",
+                            "w-full justify-start px-3",
+                            "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
+                            "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3",
                             active
                               ? "bg-primary text-primary-foreground"
                               : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
@@ -241,7 +257,12 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
           <button
             type="button"
             onClick={handleSignOut}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            className={cn(
+              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              "w-full justify-start px-3",
+              "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
+              "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3",
+            )}
           >
             <LogOut className="size-5 shrink-0" />
             <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
