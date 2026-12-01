@@ -22,7 +22,13 @@ export function SortableHeader<TData, TValue>({
     <Button
       variant="ghost"
       size="sm"
-      className={cn("-ml-3 h-8 font-bold text-lupita-blue", className)}
+      // No -ml-3 here (it used to compensate for the Button's own padding
+      // when this was the first element in the header): the drag handle
+      // now sits to its left in the header row, and the negative margin
+      // pulled this Button's own hit area left into the handle's, so
+      // hovering the handle also triggered this Button's ghost-hover
+      // (gray bg + text-foreground, stomping the blue header color).
+      className={cn("h-8 font-bold text-lupita-blue", className)}
       onClick={() => column.toggleSorting(sorted === "asc")}
     >
       {label}
