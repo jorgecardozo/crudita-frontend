@@ -69,10 +69,15 @@ function TableHead({
   className,
   children,
   isLast,
+  ref,
   ...props
-}: React.ComponentProps<"th"> & { isLast?: boolean }) {
+}: React.ComponentProps<"th"> & {
+  isLast?: boolean;
+  ref?: React.Ref<HTMLTableCellElement>;
+}) {
   return (
     <th
+      ref={ref}
       data-slot="table-head"
       className={cn(
         "h-10 px-2 text-left align-middle font-bold whitespace-nowrap text-lupita-blue [&:has([role=checkbox])]:pr-0",
@@ -85,7 +90,7 @@ function TableHead({
           right edge: <table>'s auto layout can stretch a short column
           (e.g. "DNI") well past its content width to fill 100%, which
           left a big gap between the text and an edge-anchored divider. */}
-      <span
+      <div
         className={cn(
           "relative inline-flex items-center",
           !isLast &&
@@ -93,7 +98,7 @@ function TableHead({
         )}
       >
         {children}
-      </span>
+      </div>
     </th>
   );
 }

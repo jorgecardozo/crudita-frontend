@@ -1,7 +1,23 @@
 "use client";
 
 import {
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
+import {
+  arrayMove,
+  horizontalListSortingStrategy,
+  SortableContext,
+  sortableKeyboardCoordinates,
+} from "@dnd-kit/sortable";
+import {
   type ColumnDef,
+  type ColumnPinningState,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
@@ -16,17 +32,18 @@ import {
   ChevronsRight,
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { getPinningStyle } from "./column-pinning";
+import { DraggableTableHead } from "./draggable-header";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -70,6 +87,24 @@ export function DataTable<TData, TValue>({
   const urlPageSize = Number(searchParams.get(sizeParam) ?? "10") || 10;
 
   const [sorting, setSorting] = useState<SortingState>([]);
+  // Column drag-to-reorder + pin-to-left. Local-only (not persisted, not
+  // URL-synced) -- unlike sorting/pagination, these are layout tweaks, not
+  // something worth sharing via a link.
+  const [columnOrder, setColumnOrder] = useState<string[]>([]);
+  const [columnPinning, setColumnPinning] = useState<ColumnPinningState>({});
+
+  // DndContext's hidden a11y description div gets its id from an internal
+  // useId() call; in dev-mode SSR that counter can land on a different
+  // value server vs client (React 19 double-invokes some hooks), so
+  // dnd-kit's own docs recommend passing a stable id explicitly instead of
+  // letting it generate one.
+  const dndId = useId();
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
 
   // Pagination is fully URL-driven (page 0-based + size), so links are
   // shareable in both server- and client-paginated modes.
@@ -100,8 +135,12 @@ export function DataTable<TData, TValue>({
     state: {
       sorting,
       pagination,
+      columnOrder,
+      columnPinning,
     },
     onSortingChange: setSorting,
+    onColumnOrderChange: setColumnOrder,
+    onColumnPinningChange: setColumnPinning,
     onPaginationChange: (updater) => {
       const next =
         typeof updater === "function" ? updater(pagination) : updater;
@@ -121,6 +160,25 @@ export function DataTable<TData, TValue>({
     // reset it (react-table auto-resets pageIndex when data changes).
     autoResetPageIndex: false,
   });
+
+  // Columns as currently displayed (pin groups already applied by
+  // react-table) -- both the ids SortableContext needs and the fallback
+  // "natural order" to seed columnOrder from on the very first drag.
+  const headerColumnIds = table
+    .getFlatHeaders()
+    .map((header) => header.column.id);
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setColumnOrder((previousOrder) => {
+      const order = previousOrder.length ? previousOrder : headerColumnIds;
+      const oldIndex = order.indexOf(active.id as string);
+      const newIndex = order.indexOf(over.id as string);
+      if (oldIndex === -1 || newIndex === -1) return previousOrder;
+      return arrayMove(order, oldIndex, newIndex);
+    });
+  };
 
   const [pageSizeInput, setPageSizeInput] = useState(
     String(pagination.pageSize),
@@ -178,57 +236,75 @@ export function DataTable<TData, TValue>({
   return (
     <div className="space-y-4">
       {/* ── Table ── */}
-      <div className="overflow-hidden rounded-lg border border-table-border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header, headerIndex) => (
-                  <TableHead
-                    key={header.id}
-                    isLast={headerIndex === headerGroup.headers.length - 1}
+      <div className="overflow-x-auto overflow-y-hidden rounded-lg border border-table-border">
+        {/* DndContext has to wrap the whole Table, not just TableHeader: it
+            injects its own accessibility markup (a hidden description div +
+            live region) as siblings of its children, which landed as
+            invalid direct children of <table> when it was nested one level
+            too deep — a real hydration error, not just a lint nit. */}
+        <DndContext
+          id={dndId}
+          sensors={sensors}
+          modifiers={[restrictToHorizontalAxis]}
+          onDragEnd={handleDragEnd}
+        >
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  <SortableContext
+                    items={headerColumnIds}
+                    strategy={horizontalListSortingStrategy}
                   >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                  className={cn(rowClassName?.(row.original))}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
+                    {headerGroup.headers.map((header, headerIndex) => (
+                      <DraggableTableHead
+                        key={header.id}
+                        header={header}
+                        isLast={headerIndex === headerGroup.headers.length - 1}
+                      />
+                    ))}
+                  </SortableContext>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center text-muted-foreground"
-                >
-                  {emptyMessage}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                    className={cn(rowClassName?.(row.original))}
+                  >
+                    {row.getVisibleCells().map((cell) => {
+                      const { isPinned, style } = getPinningStyle(cell.column);
+                      return (
+                        <TableCell
+                          key={cell.id}
+                          style={style}
+                          className={cn(isPinned && "bg-background")}
+                        >
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center text-muted-foreground"
+                  >
+                    {emptyMessage}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </DndContext>
       </div>
 
       {/* ── Pagination ── */}
