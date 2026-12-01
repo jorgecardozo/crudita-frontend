@@ -34,8 +34,8 @@ export function FilterPanel({
       {/* Chips on the left (which filter is narrowing the list, and a way
           to drop just that one) share this row with Buscar/Filtros on the
           right -- it already sits directly above the table. */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <FilterChips filters={filters} className="pt-1.5" />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <FilterChips filters={filters} />
         <UnifiedFilterBar filters={filters} className="ml-auto" />
       </div>
     </div>

@@ -91,13 +91,16 @@ describe("UnifiedFilterBar status persistence", () => {
     expect(screen.getByText("Inactivo")).toBeTruthy();
   });
 
-  it("clears the remembered value when filters are cleared", async () => {
+  it("clears the remembered value from the Filtros popover's own Limpiar filtros", async () => {
     setFilterPreference("status", "ACTIVE");
     currentSearch = "status=ACTIVE";
 
     render(<UnifiedFilterBar filters={filters} />);
 
-    await userEvent.click(screen.getByRole("button", { name: /limpiar/i }));
+    await userEvent.click(screen.getByRole("button", { name: /filtros/i }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: /limpiar filtros/i }),
+    );
 
     expect(getFilterPreference("status")).toBeUndefined();
     expect(push).toHaveBeenCalledWith("/officers", { scroll: false });

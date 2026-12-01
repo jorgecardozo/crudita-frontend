@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // Components
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 // Utils
 import {
@@ -167,12 +166,6 @@ export function UnifiedFilterBar({
     }
   }, [filters, searchParams, updateParam]);
 
-  const clearAll = useCallback(() => {
-    clearFilterPreferences();
-    router.push(pathname, { scroll: false });
-  }, [pathname, router]);
-
-  const hasActiveFilters = filters.some((f) => searchParams.has(f.key));
   const textFilters = filters.filter((f) => f.type === "text");
   const selectFilters = filters.filter((f) => f.type === "select" && f.options);
   const selectActiveCount = selectFilters.filter((f) =>
@@ -181,7 +174,8 @@ export function UnifiedFilterBar({
 
   // Scoped to just the select-type filters (e.g. Estado): clears their URL
   // params and remembered preferences, but leaves a text filter (Buscar)
-  // alone -- the broader "Limpiar" button below still wipes everything.
+  // alone -- that one clears itself via its own inline X (FilterTextInput),
+  // and FilterChips gives a per-filter X for both kinds besides.
   const clearSelectFilters = () => {
     clearFilterPreferences();
     const params = new URLSearchParams(searchParams.toString());
@@ -235,19 +229,6 @@ export function UnifiedFilterBar({
           activeCount={selectActiveCount}
           onClear={clearSelectFilters}
         />
-      )}
-
-      {/* Clear filters button */}
-      {hasActiveFilters && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 gap-1 text-muted-foreground"
-          onClick={clearAll}
-        >
-          <X className="size-3.5" />
-          Limpiar
-        </Button>
       )}
     </div>
   );
