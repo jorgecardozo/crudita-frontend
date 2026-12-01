@@ -33,12 +33,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      // Row hover lives here, not on TableRow itself: TableRow is shared
-      // with TableHeader, and the header must never tint on hover.
-      className={cn(
-        "[&_tr:last-child]:border-0 [&_tr]:hover:bg-lupita-blue/10",
-        className,
-      )}
+      className={cn("[&_tr:last-child]:border-0", className)}
       {...props}
     />
   );
@@ -116,7 +111,13 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        // Lives on every cell (not the row) so a pinned cell's own
+        // group-hover (needed to show through its opaque bg-background)
+        // and a plain cell's hover are exactly one layer of tint each --
+        // putting this on TableRow too stacked two translucent layers on
+        // pinned cells, reading visibly darker/more saturated than the
+        // rest of the row.
+        "p-2 align-middle whitespace-nowrap group-hover:bg-lupita-blue/10 [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}

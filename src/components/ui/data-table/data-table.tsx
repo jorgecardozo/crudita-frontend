@@ -284,9 +284,9 @@ export function DataTable<TData, TValue>({
                           key={cell.id}
                           style={style}
                           className={cn(
-                            isPinned &&
-                              "bg-background group-hover:bg-lupita-blue/10",
-                            isLastPinned && "border-r-2 border-r-lupita-blue",
+                            isPinned && "bg-background",
+                            isLastPinned &&
+                              "border-r-2 border-r-lupita-blue/40",
                           )}
                         >
                           {flexRender(

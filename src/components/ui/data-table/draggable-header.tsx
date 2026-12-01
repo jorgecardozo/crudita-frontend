@@ -44,7 +44,7 @@ export function DraggableTableHead<TData, TValue>({
       }}
       className={cn(
         isPinned && "bg-table-header",
-        isLastPinned && "border-r-2 border-r-lupita-blue",
+        isLastPinned && "border-r-2 border-r-lupita-blue/40",
       )}
     >
       <div className="flex items-center gap-1">
