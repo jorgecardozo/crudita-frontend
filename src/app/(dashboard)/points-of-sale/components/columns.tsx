@@ -215,20 +215,24 @@ export function getPointOfSaleColumns(
     {
       accessorKey: "code",
       header: ({ column }) => <SortableHeader column={column} label="Código" />,
+      meta: { label: "Código" },
     },
     {
       accessorKey: "type",
       header: ({ column }) => <SortableHeader column={column} label="Tipo" />,
+      meta: { label: "Tipo" },
     },
     {
       accessorKey: "cuit",
       header: "CUIT",
+      meta: { label: "CUIT" },
     },
     {
       accessorKey: "business_name",
       header: ({ column }) => (
         <SortableHeader column={column} label="Razón Social" />
       ),
+      meta: { label: "Razón Social" },
       cell: ({ row }) => (
         <Link
           className="font-medium text-blue-600 hover:underline"
@@ -241,22 +245,26 @@ export function getPointOfSaleColumns(
     {
       id: "group",
       header: "Grupo",
+      meta: { label: "Grupo" },
       cell: ({ row }) =>
         row.original.group?.description ?? row.original.group?.code ?? "—",
     },
     {
       id: "province",
       header: "Provincia",
+      meta: { label: "Provincia" },
       cell: ({ row }) =>
         row.original.contact_information?.province?.name ?? "—",
     },
     {
       accessorKey: "vehicle_kind",
       header: "Tipo Vehículo",
+      meta: { label: "Tipo Vehículo" },
     },
     {
       id: "active",
       header: "Estado",
+      meta: { label: "Estado" },
       cell: ({ row }) => {
         const active = row.original.active;
         return (
@@ -269,6 +277,7 @@ export function getPointOfSaleColumns(
     {
       id: "actions",
       header: "Acciones",
+      enableHiding: false,
       cell: ({ row }) => (
         <PointOfSaleActions
           pos={row.original}

@@ -60,14 +60,17 @@ export const officerColumns: ColumnDef<OfficerRow>[] = [
   {
     accessorKey: "id",
     header: ({ column }) => <SortableHeader column={column} label="DNI" />,
+    meta: { label: "DNI" },
   },
   {
     accessorKey: "cuitl",
     header: ({ column }) => <SortableHeader column={column} label="Cuitl" />,
+    meta: { label: "Cuitl" },
   },
   {
     accessorKey: "legajo",
     header: ({ column }) => <SortableHeader column={column} label="Legajo" />,
+    meta: { label: "Legajo" },
   },
   {
     id: "fullName",
@@ -75,6 +78,7 @@ export const officerColumns: ColumnDef<OfficerRow>[] = [
     header: ({ column }) => (
       <SortableHeader column={column} label="Nombre y apellido" />
     ),
+    meta: { label: "Nombre y apellido" },
     cell: ({ row }) => (
       <Link
         className="font-medium text-blue-600 hover:underline"
@@ -87,10 +91,12 @@ export const officerColumns: ColumnDef<OfficerRow>[] = [
   {
     accessorKey: "supervisorName",
     header: "Supervisor",
+    meta: { label: "Supervisor" },
   },
   {
     accessorKey: "enabled",
     header: "Estado",
+    meta: { label: "Estado" },
     cell: ({ row }) => {
       const enabled = row.original.enabled;
       return (
@@ -103,6 +109,7 @@ export const officerColumns: ColumnDef<OfficerRow>[] = [
   {
     id: "actions",
     header: "Acciones",
+    enableHiding: false,
     cell: ({ row }) => <OfficerActions officer={row.original} />,
   },
 ];

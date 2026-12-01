@@ -56,14 +56,17 @@ export const supervisorColumns: ColumnDef<SupervisorRow>[] = [
   {
     accessorKey: "id",
     header: ({ column }) => <SortableHeader column={column} label="DNI" />,
+    meta: { label: "DNI" },
   },
   {
     accessorKey: "cuitl",
     header: ({ column }) => <SortableHeader column={column} label="Cuitl" />,
+    meta: { label: "Cuitl" },
   },
   {
     accessorKey: "legajo",
     header: ({ column }) => <SortableHeader column={column} label="Legajo" />,
+    meta: { label: "Legajo" },
   },
   {
     id: "fullName",
@@ -71,15 +74,18 @@ export const supervisorColumns: ColumnDef<SupervisorRow>[] = [
     header: ({ column }) => (
       <SortableHeader column={column} label="Nombre y apellido" />
     ),
+    meta: { label: "Nombre y apellido" },
     cell: ({ row }) => `${row.original.lastName}, ${row.original.firstName}`,
   },
   {
     accessorKey: "managerName",
     header: "Gerente",
+    meta: { label: "Gerente" },
   },
   {
     accessorKey: "enabled",
     header: "Estado",
+    meta: { label: "Estado" },
     cell: ({ row }) => {
       const enabled = row.original.enabled;
       return (
@@ -92,6 +98,7 @@ export const supervisorColumns: ColumnDef<SupervisorRow>[] = [
   {
     id: "actions",
     header: "Acciones",
+    enableHiding: false,
     cell: ({ row }) => <SupervisorActions supervisor={row.original} />,
   },
 ];

@@ -26,6 +26,7 @@ import {
   getSortedRowModel,
   type SortingState,
   useReactTable,
+  type VisibilityState,
 } from "@tanstack/react-table";
 import {
   ChevronLeft,
@@ -45,6 +46,7 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { getPinningStyle } from "./column-pinning";
+import { ColumnsToggle } from "./columns-toggle";
 import { DraggableTableHead } from "./draggable-header";
 
 interface DataTableProps<TData, TValue> {
@@ -94,6 +96,7 @@ export function DataTable<TData, TValue>({
   // something worth sharing via a link.
   const [columnOrder, setColumnOrder] = useState<string[]>([]);
   const [columnPinning, setColumnPinning] = useState<ColumnPinningState>({});
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   // Which column is being dragged right now, and how far (px, horizontal)
   // -- mirrored onto every body cell in that column so the whole column
   // visibly slides together, not just the header cell on its own.
@@ -144,10 +147,12 @@ export function DataTable<TData, TValue>({
       pagination,
       columnOrder,
       columnPinning,
+      columnVisibility,
     },
     onSortingChange: setSorting,
     onColumnOrderChange: setColumnOrder,
     onColumnPinningChange: setColumnPinning,
+    onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: (updater) => {
       const next =
         typeof updater === "function" ? updater(pagination) : updater;
@@ -257,6 +262,11 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="space-y-4">
+      {/* ── Toolbar ── */}
+      <div className="flex justify-end">
+        <ColumnsToggle table={table} />
+      </div>
+
       {/* ── Table ── */}
       <div className="overflow-x-auto overflow-y-hidden rounded-lg border border-table-border">
         {/* DndContext has to wrap the whole Table, not just TableHeader: it
