@@ -183,8 +183,11 @@ export function DataTable<TData, TValue>({
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
+                {headerGroup.headers.map((header, headerIndex) => (
+                  <TableHead
+                    key={header.id}
+                    isLast={headerIndex === headerGroup.headers.length - 1}
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(

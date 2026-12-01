@@ -65,21 +65,36 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({
+  className,
+  children,
+  isLast,
+  ...props
+}: React.ComponentProps<"th"> & { isLast?: boolean }) {
   return (
     <th
       data-slot="table-head"
       className={cn(
-        // A short centered "pipe" (lupita-frontend's divider), not a
-        // full-height rule: an absolute after-pseudo-element sized to half
-        // the cell's height instead of a border, which would run edge to
-        // edge of the row.
-        "relative h-10 px-2 text-left align-middle font-bold whitespace-nowrap text-lupita-blue [&:has([role=checkbox])]:pr-0",
-        "[&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:top-1/2 [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-1/2 [&:not(:last-child)]:after:w-px [&:not(:last-child)]:after:-translate-y-1/2 [&:not(:last-child)]:after:bg-lupita-blue-border [&:not(:last-child)]:after:content-['']",
+        "h-10 px-2 text-left align-middle font-bold whitespace-nowrap text-lupita-blue [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
-    />
+    >
+      {/* The pipe sits right after the rendered label (same as
+          lupita-frontend's own header wrapper), not at the cell's own
+          right edge: <table>'s auto layout can stretch a short column
+          (e.g. "DNI") well past its content width to fill 100%, which
+          left a big gap between the text and an edge-anchored divider. */}
+      <span
+        className={cn(
+          "relative inline-flex items-center",
+          !isLast &&
+            "pr-3 after:absolute after:right-0 after:top-1/2 after:h-1/2 after:w-px after:-translate-y-1/2 after:bg-lupita-blue-border after:content-['']",
+        )}
+      >
+        {children}
+      </span>
+    </th>
   );
 }
 
