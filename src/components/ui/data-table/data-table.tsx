@@ -3,6 +3,8 @@
 import {
   DndContext,
   type DragEndEvent,
+  type DragMoveEvent,
+  type DragStartEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -92,6 +94,11 @@ export function DataTable<TData, TValue>({
   // something worth sharing via a link.
   const [columnOrder, setColumnOrder] = useState<string[]>([]);
   const [columnPinning, setColumnPinning] = useState<ColumnPinningState>({});
+  // Which column is being dragged right now, and how far (px, horizontal)
+  // -- mirrored onto every body cell in that column so the whole column
+  // visibly slides together, not just the header cell on its own.
+  const [draggingColumnId, setDraggingColumnId] = useState<string | null>(null);
+  const [dragDeltaX, setDragDeltaX] = useState(0);
 
   // DndContext's hidden a11y description div gets its id from an internal
   // useId() call; in dev-mode SSR that counter can land on a different
@@ -168,16 +175,31 @@ export function DataTable<TData, TValue>({
     .getFlatHeaders()
     .map((header) => header.column.id);
 
+  const handleDragStart = (event: DragStartEvent) => {
+    setDraggingColumnId(String(event.active.id));
+  };
+
+  const handleDragMove = (event: DragMoveEvent) => {
+    setDragDeltaX(event.delta.x);
+  };
+
+  const resetDragState = () => {
+    setDraggingColumnId(null);
+    setDragDeltaX(0);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    setColumnOrder((previousOrder) => {
-      const order = previousOrder.length ? previousOrder : headerColumnIds;
-      const oldIndex = order.indexOf(active.id as string);
-      const newIndex = order.indexOf(over.id as string);
-      if (oldIndex === -1 || newIndex === -1) return previousOrder;
-      return arrayMove(order, oldIndex, newIndex);
-    });
+    if (over && active.id !== over.id) {
+      setColumnOrder((previousOrder) => {
+        const order = previousOrder.length ? previousOrder : headerColumnIds;
+        const oldIndex = order.indexOf(active.id as string);
+        const newIndex = order.indexOf(over.id as string);
+        if (oldIndex === -1 || newIndex === -1) return previousOrder;
+        return arrayMove(order, oldIndex, newIndex);
+      });
+    }
+    resetDragState();
   };
 
   const [pageSizeInput, setPageSizeInput] = useState(
@@ -246,7 +268,10 @@ export function DataTable<TData, TValue>({
           id={dndId}
           sensors={sensors}
           modifiers={[restrictToHorizontalAxis]}
+          onDragStart={handleDragStart}
+          onDragMove={handleDragMove}
           onDragEnd={handleDragEnd}
+          onDragCancel={resetDragState}
         >
           <Table>
             <TableHeader>
@@ -279,10 +304,24 @@ export function DataTable<TData, TValue>({
                       const { isPinned, isLastPinned, style } = getPinningStyle(
                         cell.column,
                       );
+                      // Mirrors the header's own drag transform onto every
+                      // body cell in that column, so the whole column
+                      // visibly slides together instead of just the
+                      // header cell moving on its own.
+                      const isDraggingThisColumn =
+                        cell.column.id === draggingColumnId;
                       return (
                         <TableCell
                           key={cell.id}
-                          style={style}
+                          style={{
+                            ...style,
+                            ...(isDraggingThisColumn && {
+                              transform: `translateX(${dragDeltaX}px)`,
+                              opacity: 0.6,
+                              zIndex: 10,
+                              position: style?.position ?? "relative",
+                            }),
+                          }}
                           className={cn(
                             isPinned && "bg-background",
                             isLastPinned &&
