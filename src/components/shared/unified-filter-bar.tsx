@@ -8,15 +8,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // Components
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
 // Utils
 import {
   clearFilterPreferences,
@@ -24,6 +15,7 @@ import {
   setFilterPreference,
 } from "@/lib/filter-state";
 import { cn } from "@/lib/utils";
+import { FilterPopover } from "./filter-popover";
 
 export type FilterType = "text" | "select";
 
@@ -78,44 +70,39 @@ function FilterTextInput({
     if (next !== value) onCommit(filter.key, next);
   };
 
+  const placeholder = filter.placeholder ?? filter.label;
+
   return (
-    <div className="flex flex-col gap-1">
-      <label
-        htmlFor={`filter-${filter.key}`}
-        className="text-xs font-medium text-muted-foreground"
-      >
-        {filter.label}
-      </label>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          id={`filter-${filter.key}`}
-          placeholder={expanded ? (filter.placeholder ?? filter.label) : ""}
-          value={text}
-          aria-label={filter.label}
-          className={cn(
-            // Overrides Input's own focus-visible:border-ring/ring-ring --
-            // --ring is Santander red (oklch hue ~25), fine for an error
-            // state, too alarming for just focusing a search box.
-            "h-8 pl-7 transition-[width] duration-300 ease-in-out focus-visible:border-lupita-blue-border focus-visible:ring-lupita-blue/30",
-            expanded ? "w-80" : "w-36 cursor-pointer",
-          )}
-          onFocus={() => setIsFocused(true)}
-          onChange={(e) => {
-            const next = e.currentTarget.value;
-            setText(next);
-            if (timer.current) clearTimeout(timer.current);
-            timer.current = setTimeout(() => commit(next), DEBOUNCE_MS);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") commit(e.currentTarget.value);
-          }}
-          onBlur={(e) => {
-            setIsFocused(false);
-            commit(e.currentTarget.value);
-          }}
-        />
-      </div>
+    <div className="relative">
+      <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        id={`filter-${filter.key}`}
+        placeholder={placeholder}
+        title={placeholder}
+        value={text}
+        aria-label={filter.label}
+        className={cn(
+          // Overrides Input's own focus-visible:border-ring/ring-ring --
+          // --ring is Santander red (oklch hue ~25), fine for an error
+          // state, too alarming for just focusing a search box.
+          "h-8 pl-7 transition-[width] duration-300 ease-in-out focus-visible:border-lupita-blue-border focus-visible:ring-lupita-blue/30",
+          expanded ? "w-80" : "w-36 cursor-pointer",
+        )}
+        onFocus={() => setIsFocused(true)}
+        onChange={(e) => {
+          const next = e.currentTarget.value;
+          setText(next);
+          if (timer.current) clearTimeout(timer.current);
+          timer.current = setTimeout(() => commit(next), DEBOUNCE_MS);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") commit(e.currentTarget.value);
+        }}
+        onBlur={(e) => {
+          setIsFocused(false);
+          commit(e.currentTarget.value);
+        }}
+      />
     </div>
   );
 }
@@ -163,64 +150,69 @@ export function UnifiedFilterBar({
   }, [pathname, router]);
 
   const hasActiveFilters = filters.some((f) => searchParams.has(f.key));
+  const textFilters = filters.filter((f) => f.type === "text");
+  const selectFilters = filters.filter((f) => f.type === "select" && f.options);
+  const selectActiveCount = selectFilters.filter((f) =>
+    searchParams.has(f.key),
+  ).length;
+
+  // Scoped to just the select-type filters (e.g. Estado): clears their URL
+  // params and remembered preferences, but leaves a text filter (Buscar)
+  // alone -- the broader "Limpiar" button below still wipes everything.
+  const clearSelectFilters = () => {
+    clearFilterPreferences();
+    const params = new URLSearchParams(searchParams.toString());
+    for (const filter of selectFilters) {
+      params.delete(filter.key);
+    }
+    params.delete("page");
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+
+  // Same master-detail popover lupita-frontend uses for its own "Filtros"
+  // button -- replaces the inline <Select> per select-type filter (e.g.
+  // Estado) that used to sit next to Buscar.
+  const filterGroups = selectFilters.map((filter) => ({
+    id: filter.key,
+    label: filter.label,
+    options: filter.options ?? [],
+    selectedValue:
+      searchParams.get(filter.key) ??
+      getFilterPreference(filter.key) ??
+      filter.defaultValue ??
+      "",
+    onSelect: (value: string) => {
+      setFilterPreference(filter.key, value);
+      updateParam(filter.key, value);
+    },
+  }));
 
   return (
     <div
       className={cn("flex flex-wrap justify-end items-end gap-3", className)}
     >
-      {filters.map((filter) => {
+      {textFilters.map((filter) => {
         const currentValue =
           searchParams.get(filter.key) ?? filter.defaultValue ?? "";
 
-        if (filter.type === "text") {
-          return (
-            <FilterTextInput
-              key={filter.key}
-              filter={filter}
-              value={currentValue}
-              onCommit={updateParam}
-            />
-          );
-        }
-
-        if (filter.type === "select" && filter.options) {
-          const selectValue =
-            searchParams.get(filter.key) ??
-            getFilterPreference(filter.key) ??
-            filter.defaultValue ??
-            "";
-
-          return (
-            <div key={filter.key} className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">
-                {filter.label}
-              </span>
-              <Select
-                value={selectValue}
-                onValueChange={(val) => {
-                  setFilterPreference(filter.key, val);
-                  updateParam(filter.key, val);
-                }}
-              >
-                <SelectTrigger className="h-8 w-40">
-                  <SelectValue placeholder={filter.label} />
-                </SelectTrigger>
-                <SelectContent position={"popper"}>
-                  <SelectGroup>
-                    {filter.options.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-          );
-        }
-
-        return null;
+        return (
+          <FilterTextInput
+            key={filter.key}
+            filter={filter}
+            value={currentValue}
+            onCommit={updateParam}
+          />
+        );
       })}
+
+      {selectFilters.length > 0 && (
+        <FilterPopover
+          groups={filterGroups}
+          activeCount={selectActiveCount}
+          onClear={clearSelectFilters}
+        />
+      )}
 
       {/* Clear filters button */}
       {hasActiveFilters && (

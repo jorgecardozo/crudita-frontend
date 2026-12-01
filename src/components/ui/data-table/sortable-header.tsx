@@ -33,18 +33,18 @@ export function SortableHeader<TData, TValue>({
       // should stay the same blue whether or not it's hovered, same as a
       // plain (non-sortable) "Estado"/"Acciones" header does.
       className={cn(
-        "h-8 font-bold text-lupita-blue hover:bg-transparent hover:text-lupita-blue",
+        "h-8 min-w-0 font-bold text-lupita-blue hover:bg-transparent hover:text-lupita-blue",
         className,
       )}
       onClick={() => column.toggleSorting(sorted === "asc")}
     >
-      {label}
+      <span className="truncate">{label}</span>
       {sorted === "asc" ? (
-        <ArrowUp className="ml-1 size-3.5" />
+        <ArrowUp className="ml-1 size-3.5 shrink-0" />
       ) : sorted === "desc" ? (
-        <ArrowDown className="ml-1 size-3.5" />
+        <ArrowDown className="ml-1 size-3.5 shrink-0" />
       ) : (
-        <ArrowUpDown className="ml-1 size-3.5 opacity-50" />
+        <ArrowUpDown className="ml-1 size-3.5 shrink-0 opacity-50" />
       )}
     </Button>
   );

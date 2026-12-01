@@ -64,7 +64,7 @@ describe("UnifiedFilterBar status persistence", () => {
     render(<UnifiedFilterBar filters={filters} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Estado")).toBeTruthy();
+      expect(screen.getByRole("button", { name: /filtros/i })).toBeTruthy();
     });
     expect(push).not.toHaveBeenCalled();
   });
@@ -76,9 +76,19 @@ describe("UnifiedFilterBar status persistence", () => {
     render(<UnifiedFilterBar filters={filters} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Estado")).toBeTruthy();
+      expect(screen.getByRole("button", { name: /filtros/i })).toBeTruthy();
     });
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("opens the Filtros popover and shows the Estado group and its options", async () => {
+    render(<UnifiedFilterBar filters={filters} />);
+
+    await userEvent.click(screen.getByRole("button", { name: /filtros/i }));
+
+    expect(await screen.findByText("Estado")).toBeTruthy();
+    expect(screen.getByText("Activo")).toBeTruthy();
+    expect(screen.getByText("Inactivo")).toBeTruthy();
   });
 
   it("clears the remembered value when filters are cleared", async () => {
