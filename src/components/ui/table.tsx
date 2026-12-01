@@ -33,7 +33,12 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      // Row hover lives here, not on TableRow itself: TableRow is shared
+      // with TableHeader, and the header must never tint on hover.
+      className={cn(
+        "[&_tr:last-child]:border-0 [&_tr]:hover:bg-lupita-blue/10",
+        className,
+      )}
       {...props}
     />
   );
@@ -57,7 +62,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-table-border transition-colors hover:bg-lupita-blue/10 data-[state=selected]:bg-muted",
+        "border-b border-table-border transition-colors data-[state=selected]:bg-muted",
         className,
       )}
       {...props}
