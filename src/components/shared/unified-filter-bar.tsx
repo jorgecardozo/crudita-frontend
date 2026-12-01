@@ -52,6 +52,7 @@ function FilterTextInput({
   const [text, setText] = useState(value);
   const [isFocused, setIsFocused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const expanded = isFocused || text.length > 0;
 
   // URL is the source of truth for externally-triggered changes.
@@ -72,10 +73,17 @@ function FilterTextInput({
 
   const placeholder = filter.placeholder ?? filter.label;
 
+  const handleClear = () => {
+    setText("");
+    commit("");
+    inputRef.current?.focus();
+  };
+
   return (
     <div className="relative">
       <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
       <Input
+        ref={inputRef}
         id={`filter-${filter.key}`}
         placeholder={placeholder}
         title={placeholder}
@@ -86,6 +94,7 @@ function FilterTextInput({
           // --ring is Santander red (oklch hue ~25), fine for an error
           // state, too alarming for just focusing a search box.
           "h-8 pl-7 transition-[width] duration-300 ease-in-out focus-visible:border-lupita-blue-border focus-visible:ring-lupita-blue/30",
+          text.length > 0 && "pr-7",
           expanded ? "w-80" : "w-36 cursor-pointer",
         )}
         onFocus={() => setIsFocused(true)}
@@ -103,6 +112,20 @@ function FilterTextInput({
           commit(e.currentTarget.value);
         }}
       />
+      {text.length > 0 && (
+        <button
+          type="button"
+          aria-label="Limpiar búsqueda"
+          title="Limpiar búsqueda"
+          // Keeps the input focused through the click (no onBlur-commit of
+          // the stale text firing a split second before the clear does).
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={handleClear}
+          className="absolute right-1.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
     </div>
   );
 }

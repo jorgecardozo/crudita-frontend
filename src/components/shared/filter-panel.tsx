@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { FilterChips } from "./filter-chips";
 import { type FilterField, UnifiedFilterBar } from "./unified-filter-bar";
 
 interface FilterPanelProps {
@@ -30,7 +31,13 @@ export function FilterPanel({
         {headerActions}
       </div>
 
-      <UnifiedFilterBar filters={filters} />
+      {/* Chips on the left (which filter is narrowing the list, and a way
+          to drop just that one) share this row with Buscar/Filtros on the
+          right -- it already sits directly above the table. */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <FilterChips filters={filters} className="pt-1.5" />
+        <UnifiedFilterBar filters={filters} className="ml-auto" />
+      </div>
     </div>
   );
 }
