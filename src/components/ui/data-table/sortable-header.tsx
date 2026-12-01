@@ -26,9 +26,16 @@ export function SortableHeader<TData, TValue>({
       // when this was the first element in the header): the drag handle
       // now sits to its left in the header row, and the negative margin
       // pulled this Button's own hit area left into the handle's, so
-      // hovering the handle also triggered this Button's ghost-hover
-      // (gray bg + text-foreground, stomping the blue header color).
-      className={cn("h-8 font-bold text-lupita-blue", className)}
+      // hovering the handle also triggered this Button's ghost-hover.
+      //
+      // hover:bg-transparent/hover:text-lupita-blue override the "ghost"
+      // variant's own hover:bg-muted hover:text-foreground -- the header
+      // should stay the same blue whether or not it's hovered, same as a
+      // plain (non-sortable) "Estado"/"Acciones" header does.
+      className={cn(
+        "h-8 font-bold text-lupita-blue hover:bg-transparent hover:text-lupita-blue",
+        className,
+      )}
       onClick={() => column.toggleSorting(sorted === "asc")}
     >
       {label}
