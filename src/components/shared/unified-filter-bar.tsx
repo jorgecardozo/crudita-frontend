@@ -94,7 +94,10 @@ function FilterTextInput({
           value={text}
           aria-label={filter.label}
           className={cn(
-            "h-8 pl-7 transition-[width] duration-300 ease-in-out",
+            // Overrides Input's own focus-visible:border-ring/ring-ring --
+            // --ring is Santander red (oklch hue ~25), fine for an error
+            // state, too alarming for just focusing a search box.
+            "h-8 pl-7 transition-[width] duration-300 ease-in-out focus-visible:border-lupita-blue-border focus-visible:ring-lupita-blue/30",
             expanded ? "w-80" : "w-36 cursor-pointer",
           )}
           onFocus={() => setIsFocused(true)}
