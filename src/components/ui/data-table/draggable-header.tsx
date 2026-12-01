@@ -18,7 +18,7 @@ export function DraggableTableHead<TData, TValue>({
   isLast,
 }: DraggableTableHeadProps<TData, TValue>) {
   const column = header.column;
-  const { isPinned, style: pinStyle } = getPinningStyle(column);
+  const { isPinned, isLastPinned, style: pinStyle } = getPinningStyle(column);
   const {
     attributes,
     listeners,
@@ -42,7 +42,10 @@ export function DraggableTableHead<TData, TValue>({
         zIndex: isDragging ? 20 : isPinned ? 1 : undefined,
         opacity: isDragging ? 0.6 : undefined,
       }}
-      className={cn(isPinned && "bg-table-header")}
+      className={cn(
+        isPinned && "bg-table-header",
+        isLastPinned && "border-r-2 border-r-lupita-blue",
+      )}
     >
       <div className="flex items-center gap-1">
         <button

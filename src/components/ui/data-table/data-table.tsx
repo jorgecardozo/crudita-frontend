@@ -276,12 +276,18 @@ export function DataTable<TData, TValue>({
                     className={cn(rowClassName?.(row.original))}
                   >
                     {row.getVisibleCells().map((cell) => {
-                      const { isPinned, style } = getPinningStyle(cell.column);
+                      const { isPinned, isLastPinned, style } = getPinningStyle(
+                        cell.column,
+                      );
                       return (
                         <TableCell
                           key={cell.id}
                           style={style}
-                          className={cn(isPinned && "bg-background")}
+                          className={cn(
+                            isPinned &&
+                              "bg-background group-hover:bg-lupita-blue/10",
+                            isLastPinned && "border-r-2 border-r-lupita-blue",
+                          )}
                         >
                           {flexRender(
                             cell.column.columnDef.cell,

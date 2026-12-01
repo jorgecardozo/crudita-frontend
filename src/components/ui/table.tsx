@@ -62,7 +62,10 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-table-border transition-colors data-[state=selected]:bg-muted",
+        // "group" so a pinned cell (which needs its own opaque background
+        // to stay readable while sticky) can still pick up the row's hover
+        // tint via group-hover, instead of its solid bg hiding it.
+        "group border-b border-table-border transition-colors data-[state=selected]:bg-muted",
         className,
       )}
       {...props}

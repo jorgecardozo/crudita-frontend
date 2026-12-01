@@ -8,8 +8,13 @@ import type { Column } from "@tanstack/react-table";
  */
 export function getPinningStyle<TData>(column: Column<TData, unknown>) {
   const isPinned = column.getIsPinned();
+  // The last pinned column gets a stronger right border -- otherwise
+  // there's no visual cue for where "pinned" ends and the scrollable
+  // section begins.
+  const isLastPinned = isPinned === "left" && column.getIsLastColumn("left");
   return {
     isPinned,
+    isLastPinned,
     style: isPinned
       ? ({
           position: "sticky",
