@@ -53,14 +53,26 @@ export function DraggableTableHead<TData, TValue>({
           // touch-none: without it, touch/pointer drag on mobile scrolls
           // the page instead of picking up the column (dnd-kit's own
           // recommendation for drag handles).
-          className="cursor-grab touch-none text-muted-foreground/40 transition-colors hover:text-lupita-blue active:cursor-grabbing"
+          className="shrink-0 cursor-grab touch-none text-muted-foreground/40 transition-colors hover:text-lupita-blue active:cursor-grabbing"
           aria-label="Mover columna"
           {...attributes}
           {...listeners}
         >
           <GripVertical className="size-3.5" />
         </button>
-        <span className="inline-flex flex-1 items-center">
+        {/* min-w-0 + max-w-20 cap this label's own contribution to the
+            column's width: under table-layout:auto, a <th>'s un-truncated
+            text otherwise sets the column's MINIMUM width regardless of
+            what the body rows need, which is how "Nombre y apellido" (an
+            unusually long label) ballooned its whole column -- most
+            visible once it landed pinned next to other such columns.
+            Measured directly: capping just the label at 80px brought that
+            column from 223px down to 130px, matching its siblings; a
+            looser cap (192px) didn't bite since the full label already
+            fit under it. Truncation only kicks in past the cap -- nothing
+            in the body's own data is this long, so the column still
+            grows to fit that normally. */}
+        <span className="inline-flex min-w-0 max-w-20 flex-1 items-center truncate">
           {header.isPlaceholder
             ? null
             : flexRender(header.column.columnDef.header, header.getContext())}
@@ -71,7 +83,7 @@ export function DraggableTableHead<TData, TValue>({
           aria-label={isPinned ? "Desfijar columna" : "Fijar columna"}
           aria-pressed={Boolean(isPinned)}
           className={cn(
-            "transition-colors hover:text-lupita-blue",
+            "shrink-0 transition-colors hover:text-lupita-blue",
             isPinned ? "text-lupita-blue" : "text-muted-foreground/40",
           )}
         >

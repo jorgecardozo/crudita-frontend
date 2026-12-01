@@ -12,7 +12,16 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        // min-w-full (not w-full): w-full forces the table to exactly
+        // match the container's width even when table-layout:auto's
+        // actual column content needs less -- the browser then has to
+        // invent somewhere to put the leftover space, and it dumped
+        // almost all of it into one arbitrary column ("Nombre y
+        // apellido" ballooned to ~280px despite ~130px of real content).
+        // min-w-full still fills the container when content genuinely
+        // needs it (or exceeds it, triggering the wrapper's horizontal
+        // scroll), it just stops forcing a stretch that isn't needed.
+        className={cn("min-w-full caption-bottom text-sm", className)}
         {...props}
       />
     </div>
@@ -117,7 +126,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
         // putting this on TableRow too stacked two translucent layers on
         // pinned cells, reading visibly darker/more saturated than the
         // rest of the row.
-        "p-2 align-middle whitespace-nowrap group-hover:bg-lupita-blue/10 [&:has([role=checkbox])]:pr-0",
+        "p-2 align-middle whitespace-nowrap group-hover:bg-lupita-blue/5 [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
