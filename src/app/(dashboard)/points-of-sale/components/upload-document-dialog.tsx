@@ -1,10 +1,9 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/design-system/button";
 import { DocumentDropzone } from "@/components/shared/document-dropzone";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -92,7 +91,7 @@ export function UploadDocumentDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary-outline"
             onClick={() => handleOpenChange(false)}
             disabled={isUploading}
           >
@@ -101,9 +100,9 @@ export function UploadDocumentDialog({
           <Button
             type="button"
             onClick={handleUpload}
-            disabled={!file || isUploading}
+            disabled={!file}
+            loading={isUploading}
           >
-            {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Subir
           </Button>
         </DialogFooter>

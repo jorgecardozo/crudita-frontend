@@ -613,20 +613,19 @@ export const mockSupervisorOfficerRelations: UserRelationDto[] = [
 ];
 
 /** Officer assignment history per Point of Sale id — UserAssignmentDto[]. */
-export const mockPosOfficerAssignments: Record<number, UserAssignmentDto[]> =
-  {
-    1: [{ officer: mockOfficers[0], start_date: "2024-03-01", end_date: null }],
-    2: [{ officer: mockOfficers[1], start_date: "2024-06-15", end_date: null }],
-    3: [
-      {
-        officer: mockOfficers[2],
-        start_date: "2023-01-10",
-        end_date: "2025-06-01",
-      },
-    ],
-    4: [{ officer: mockOfficers[3], start_date: "2025-01-02", end_date: null }],
-    5: [{ officer: mockOfficers[4], start_date: "2024-11-20", end_date: null }],
-  };
+export const mockPosOfficerAssignments: Record<number, UserAssignmentDto[]> = {
+  1: [{ officer: mockOfficers[0], start_date: "2024-03-01", end_date: null }],
+  2: [{ officer: mockOfficers[1], start_date: "2024-06-15", end_date: null }],
+  3: [
+    {
+      officer: mockOfficers[2],
+      start_date: "2023-01-10",
+      end_date: "2025-06-01",
+    },
+  ],
+  4: [{ officer: mockOfficers[3], start_date: "2025-01-02", end_date: null }],
+  5: [{ officer: mockOfficers[4], start_date: "2024-11-20", end_date: null }],
+};
 
 /** Point of Sale assignment history per Officer id — PointOfSaleAssignmentDto[]. */
 export const mockOfficerPosAssignments: Record<

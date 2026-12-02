@@ -149,7 +149,8 @@ function handleGet(path: string, query: URLSearchParams): MockResult {
   if (parts[0] === "points-of-sale" && parts.length === 1) {
     let items = posStore;
     const active = query.get("active");
-    if (active !== null) items = items.filter((p) => p.active === (active === "true"));
+    if (active !== null)
+      items = items.filter((p) => p.active === (active === "true"));
     const q = query.get("query");
     if (q) {
       const needle = q.toLowerCase();
@@ -297,9 +298,7 @@ function handlePost(path: string, body: unknown): MockResult {
     const pos = posStore.find((p) => p.id === req.id);
     if (pos) {
       const officer = findUser(officerId);
-      posStore = posStore.map((p) =>
-        p.id === pos.id ? { ...p, officer } : p,
-      );
+      posStore = posStore.map((p) => (p.id === pos.id ? { ...p, officer } : p));
       const existing = posOfficerAssignments[pos.id] ?? [];
       posOfficerAssignments[pos.id] = [
         ...existing.map((a) =>
@@ -346,7 +345,8 @@ function handlePost(path: string, body: unknown): MockResult {
         end_date: null,
       },
     ];
-    const created = supervisorOfficerRelations[supervisorOfficerRelations.length - 1];
+    const created =
+      supervisorOfficerRelations[supervisorOfficerRelations.length - 1];
     return { handled: true, data: created };
   }
 

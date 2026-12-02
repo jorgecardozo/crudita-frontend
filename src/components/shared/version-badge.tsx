@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/design-system/alert";
+import { Button } from "@/components/design-system/button";
+import { Typography } from "@/components/design-system/typography";
 import {
   Dialog,
   DialogContent,
@@ -98,27 +100,40 @@ export function VersionBadge({
           <DialogHeader>
             <div className="flex items-center gap-3">
               <DialogTitle>Información de Versión</DialogTitle>
-              <span className="rounded-lg bg-black px-2 py-1 text-xs text-white">
+              <Typography
+                variant="body2"
+                component="span"
+                className="rounded-lg bg-black px-2 py-1 text-white"
+              >
                 {version.version}
-              </span>
+              </Typography>
             </div>
           </DialogHeader>
 
-          <div className="rounded-lg border border-green-300 bg-green-50 p-3">
-            <p className="text-xs text-green-800">
+          <Alert severity="success" className="p-3">
+            <Typography variant="body2" className="text-inherit">
               Sistema funcionando correctamente. Última verificación:{" "}
               {getTimeSinceBuild(version.timeSinceBuild)}
-            </p>
-          </div>
+            </Typography>
+          </Alert>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-gray-900">
+              <Typography
+                variant="body1"
+                className="font-semibold text-gray-900"
+              >
                 Información Técnica
-              </p>
+              </Typography>
               <dl className="space-y-1.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <dt className="text-black">Versión:</dt>
+                  <Typography
+                    variant="body2"
+                    component="dt"
+                    className="text-black"
+                  >
+                    Versión:
+                  </Typography>
                   <dd className="rounded border border-gray-300 px-2 py-0.5">
                     {version.version}
                   </dd>
@@ -126,13 +141,25 @@ export function VersionBadge({
                 {showSensitiveVersionInfo && (
                   <>
                     <div className="flex items-center justify-between">
-                      <dt className="text-black">Branch:</dt>
+                      <Typography
+                        variant="body2"
+                        component="dt"
+                        className="text-black"
+                      >
+                        Branch:
+                      </Typography>
                       <dd className="rounded bg-gray-200 px-2 py-0.5">
                         {version.branch}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-black">Commit:</dt>
+                      <Typography
+                        variant="body2"
+                        component="dt"
+                        className="text-black"
+                      >
+                        Commit:
+                      </Typography>
                       <dd className="rounded bg-gray-200 px-2 py-0.5">
                         {version.commit}
                       </dd>
@@ -143,18 +170,33 @@ export function VersionBadge({
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-gray-900">
+              <Typography
+                variant="body1"
+                className="font-semibold text-gray-900"
+              >
                 Información de Despliegue
-              </p>
+              </Typography>
               <dl className="space-y-1.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <dt className="text-black">Fecha:</dt>
+                  <Typography
+                    variant="body2"
+                    component="dt"
+                    className="text-black"
+                  >
+                    Fecha:
+                  </Typography>
                   <dd className="text-black">{version.date}</dd>
                 </div>
                 {showSensitiveVersionInfo && (
                   <>
                     <div className="flex items-center justify-between">
-                      <dt className="text-black">Entorno:</dt>
+                      <Typography
+                        variant="body2"
+                        component="dt"
+                        className="text-black"
+                      >
+                        Entorno:
+                      </Typography>
                       <dd
                         className={`rounded-lg border px-2 py-0.5 font-bold ${getEnvironmentColor(version.environment)}`}
                       >
@@ -163,13 +205,25 @@ export function VersionBadge({
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-black">Desplegado por:</dt>
+                      <Typography
+                        variant="body2"
+                        component="dt"
+                        className="text-black"
+                      >
+                        Desplegado por:
+                      </Typography>
                       <dd className="text-black">{version.deployedBy}</dd>
                     </div>
                   </>
                 )}
                 <div className="flex items-center justify-between">
-                  <dt className="text-black">Estado:</dt>
+                  <Typography
+                    variant="body2"
+                    component="dt"
+                    className="text-black"
+                  >
+                    Estado:
+                  </Typography>
                   <dd
                     className={`rounded-lg border px-2 py-0.5 font-bold ${statusColor}`}
                   >
@@ -182,12 +236,18 @@ export function VersionBadge({
 
           {hasReleaseNotes && (
             <div className="space-y-2 border-t pt-3">
-              <p className="text-sm font-semibold text-gray-900">
+              <Typography
+                variant="body1"
+                className="font-semibold text-gray-900"
+              >
                 Notas de la Versión
-              </p>
-              <p className="rounded-lg bg-gray-100 p-3 text-xs text-black">
+              </Typography>
+              <Typography
+                variant="body2"
+                className="rounded-lg bg-gray-100 p-3 text-black"
+              >
                 {version.releaseNotes}
-              </p>
+              </Typography>
             </div>
           )}
 
@@ -197,9 +257,12 @@ export function VersionBadge({
             >
               {hasFeatures && (
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-gray-900">
+                  <Typography
+                    variant="body1"
+                    className="font-semibold text-gray-900"
+                  >
                     Nuevas Funcionalidades
-                  </p>
+                  </Typography>
                   <ul className="space-y-1.5 text-xs text-black">
                     {version.features.map((feature) => (
                       <li key={feature}>• {feature}</li>
@@ -209,9 +272,12 @@ export function VersionBadge({
               )}
               {hasBugFixes && (
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-gray-900">
+                  <Typography
+                    variant="body1"
+                    className="font-semibold text-gray-900"
+                  >
                     Correcciones
-                  </p>
+                  </Typography>
                   <ul className="space-y-1.5 text-xs text-black">
                     {version.bugFixes.map((fix) => (
                       <li key={fix}>• {fix}</li>
@@ -223,11 +289,15 @@ export function VersionBadge({
           )}
 
           {hasAdditionalInfo && (
-            <div className="space-y-1 rounded-lg bg-blue-50 p-3 border-t">
-              <p className="text-sm font-bold text-blue-800">
-                Información Adicional
-              </p>
-              <p className="text-xs text-blue-700">{version.additionalInfo}</p>
+            <div className="border-t pt-3">
+              <Alert severity="info" className="p-3">
+                <Typography variant="body1" className="font-bold text-inherit">
+                  Información Adicional
+                </Typography>
+                <Typography variant="body2" className="text-inherit">
+                  {version.additionalInfo}
+                </Typography>
+              </Alert>
             </div>
           )}
         </DialogContent>

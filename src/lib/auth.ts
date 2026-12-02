@@ -9,6 +9,6 @@ export const AUTH_COOKIE_NAME = "auth-token";
  * @returns The JWT token string, or undefined if not authenticated.
  */
 export async function getAuthToken(): Promise<string | undefined> {
-	const cookieStore = await cookies();
-	return cookieStore.get(AUTH_COOKIE_NAME)?.value;
+  const cookieStore = await cookies();
+  return cookieStore.get(AUTH_COOKIE_NAME)?.value;
 }

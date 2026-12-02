@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "sonner";
+import { ThemeProvider } from "@/components/shared/theme-provider";
 import { VersionBadge } from "@/components/shared/version-badge";
 import { getConfig } from "@/lib/config";
 import { santanderText } from "@/lib/fonts";
@@ -26,14 +27,20 @@ export default async function RootLayout({
   const showSensitiveVersionInfo = flags.showsensitiveversioninfo === true;
 
   return (
-    <html lang="es" className={cn("font-sans", santanderText.variable)}>
+    <html
+      lang="es"
+      className={cn("font-sans", santanderText.variable)}
+      suppressHydrationWarning
+    >
       <body className="antialiased">
-        {children}
-        <Toaster richColors position="top-right" />
-        <VersionBadge
-          showVersionInfo={showVersionInfo}
-          showSensitiveVersionInfo={showSensitiveVersionInfo}
-        />
+        <ThemeProvider>
+          {children}
+          <Toaster richColors position="top-right" />
+          <VersionBadge
+            showVersionInfo={showVersionInfo}
+            showSensitiveVersionInfo={showSensitiveVersionInfo}
+          />
+        </ThemeProvider>
       </body>
     </html>
   );

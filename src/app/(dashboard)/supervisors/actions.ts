@@ -101,7 +101,8 @@ export async function assignManagerToSupervisorAction(
   try {
     await assignSupervisorToManager(managerId, {
       id: supervisorId,
-      start_date: startDate,end_date: endDate,
+      start_date: startDate,
+      end_date: endDate,
     });
     revalidatePath("/supervisors");
     return { success: true, data: undefined };

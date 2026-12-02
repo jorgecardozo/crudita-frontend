@@ -35,15 +35,23 @@ import {
   ChevronsRight,
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import {
+  type Dispatch,
+  type SetStateAction,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { Button } from "@/components/design-system/button";
 import {
   Table,
   TableBody,
   TableCell,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/design-system/table";
+import { Typography } from "@/components/design-system/typography";
 import { cn } from "@/lib/utils";
 import { getPinningStyle } from "./column-pinning";
 import { ColumnsToggle } from "./columns-toggle";
@@ -60,6 +68,22 @@ interface DataTableProps<TData, TValue> {
   pageSize?: number;
   pageParam?: string;
   sizeParam?: string;
+  /** Lets a sibling (e.g. FilterPanel, rendered above this table, not an
+   * ancestor of it) own this state too, so it can render its own
+   * "Columnas" trigger -- right next to Filtros -- reading/writing the
+   * exact same visibility state this table renders from. Omit both to
+   * let this table manage its own (the fallback row below renders
+   * ColumnsToggle itself in that case). */
+  columnVisibility?: VisibilityState;
+  // Matches useState's own setter shape (plain value OR updater function):
+  // react-table always calls this with an updater function (e.g.
+  // toggleVisibility does old => ({...old, [id]: value})), so a prop typed
+  // as "just a plain value" would silently break here.
+  onColumnVisibilityChange?: Dispatch<SetStateAction<VisibilityState>>;
+  /** Clicking anywhere in a row (except a link, button, or menu item
+   * inside it -- those already do their own thing) calls this with that
+   * row's data. */
+  onRowClick?: (row: TData) => void;
 }
 
 export function DataTable<TData, TValue>({
@@ -73,6 +97,9 @@ export function DataTable<TData, TValue>({
   pageSize: externalPageSize,
   pageParam = "page",
   sizeParam = "size",
+  columnVisibility: controlledColumnVisibility,
+  onColumnVisibilityChange: controlledOnColumnVisibilityChange,
+  onRowClick,
 }: DataTableProps<TData, TValue>) {
   const isServerPaginated =
     pageCount !== undefined && currentPage !== undefined;
@@ -96,7 +123,14 @@ export function DataTable<TData, TValue>({
   // something worth sharing via a link.
   const [columnOrder, setColumnOrder] = useState<string[]>([]);
   const [columnPinning, setColumnPinning] = useState<ColumnPinningState>({});
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [internalColumnVisibility, setInternalColumnVisibility] =
+    useState<VisibilityState>({});
+  // Controlled by a sibling (e.g. FilterPanel's ColumnsToggle) when given,
+  // otherwise this table just manages it alone.
+  const columnVisibility =
+    controlledColumnVisibility ?? internalColumnVisibility;
+  const setColumnVisibility =
+    controlledOnColumnVisibilityChange ?? setInternalColumnVisibility;
   // Which column is being dragged right now, and how far (px, horizontal)
   // -- mirrored onto every body cell in that column so the whole column
   // visibly slides together, not just the header cell on its own.
@@ -261,14 +295,31 @@ export function DataTable<TData, TValue>({
   const displayPageCount = isServerPaginated ? pageCount : table.getPageCount();
 
   return (
-    <div className="space-y-4">
-      {/* ── Toolbar ── */}
-      <div className="flex justify-end">
-        <ColumnsToggle table={table} />
-      </div>
+    <div className="flex flex-1 flex-col gap-4">
+      {/* Renders its own fallback row only when nobody is controlling
+          columnVisibility from outside -- otherwise a sibling (FilterPanel,
+          next to Filtros) renders the ColumnsToggle itself, off the same
+          lifted state. */}
+      {!controlledOnColumnVisibilityChange && (
+        <div className="flex justify-end">
+          <ColumnsToggle
+            columns={columns as ColumnDef<TData, unknown>[]}
+            columnVisibility={columnVisibility}
+            onColumnVisibilityChange={setColumnVisibility}
+          />
+        </div>
+      )}
 
-      {/* ── Table ── */}
-      <div className="overflow-x-auto overflow-y-hidden rounded-lg border border-table-border">
+      {/* ── Table ──
+          flex-1: grows to use whatever viewport height the page has beyond
+          the filters/pagination, instead of sizing to content only and
+          leaving the rest of the screen blank below the pagination bar.
+          overflow-y-auto (not -hidden): a flex-1 box has a real, capped
+          height now, so a page with more rows than fit needs its own
+          scrollbar here rather than clipping rows -- the previous -hidden
+          was harmless before only because this box was never actually
+          height-constrained. */}
+      <div className="flex-1 overflow-x-auto overflow-y-auto rounded-lg border border-table-border">
         {/* DndContext has to wrap the whole Table, not just TableHeader: it
             injects its own accessibility markup (a hidden description div +
             live region) as siblings of its children, which landed as
@@ -296,6 +347,7 @@ export function DataTable<TData, TValue>({
                         key={header.id}
                         header={header}
                         isLast={headerIndex === headerGroup.headers.length - 1}
+                        visibleLeafCount={table.getVisibleLeafColumns().length}
                       />
                     ))}
                   </SortableContext>
@@ -308,7 +360,28 @@ export function DataTable<TData, TValue>({
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
-                    className={cn(rowClassName?.(row.original))}
+                    onClick={
+                      onRowClick
+                        ? (e) => {
+                            // Don't hijack a link, button, or menu item's
+                            // own click just because it's inside the row
+                            // (the "Acciones" dropdown, a detail-page
+                            // link in some cell).
+                            if (
+                              (e.target as HTMLElement).closest(
+                                "a, button, [role='menuitem']",
+                              )
+                            ) {
+                              return;
+                            }
+                            onRowClick(row.original);
+                          }
+                        : undefined
+                    }
+                    className={cn(
+                      onRowClick && "cursor-pointer",
+                      rowClassName?.(row.original),
+                    )}
                   >
                     {row.getVisibleCells().map((cell) => {
                       const { isPinned, isLastPinned, style } = getPinningStyle(
@@ -349,11 +422,20 @@ export function DataTable<TData, TValue>({
                 ))
               ) : (
                 <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-24 text-center text-muted-foreground"
-                  >
-                    {emptyMessage}
+                  {/* min-h-[50vh] lives on the inner div, not the <td>
+                      itself: min-height on a table cell reports correctly
+                      from getComputedStyle but Chromium doesn't actually
+                      grow the row to it (a long-standing table-layout
+                      quirk) -- a plain div respects it reliably, and
+                      flex+items-center/justify-center centers the message
+                      in that space instead of leaving it pinned to the
+                      top of a tall empty box. */}
+                  <TableCell colSpan={columns.length} className="p-0">
+                    <div className="flex min-h-[50vh] items-center justify-center">
+                      <Typography variant="subtitle2">
+                        {emptyMessage}
+                      </Typography>
+                    </div>
                   </TableCell>
                 </TableRow>
               )}
@@ -366,9 +448,9 @@ export function DataTable<TData, TValue>({
       {!hidePagination && displayPageCount > 0 && (
         <div className="flex items-center justify-between px-2">
           <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground">
+            <Typography variant="subtitle2" component="span">
               Página {displayPageIndex + 1} de {displayPageCount}
-            </span>
+            </Typography>
             <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
               Filas por página
               <input
@@ -389,7 +471,7 @@ export function DataTable<TData, TValue>({
           <div className="flex items-center gap-1">
             <Button
               aria-label="Primera página"
-              variant="outline"
+              variant="secondary-outline"
               size="icon-sm"
               onClick={() =>
                 isServerPaginated ? goToPage(0) : table.setPageIndex(0)
@@ -400,7 +482,7 @@ export function DataTable<TData, TValue>({
             </Button>
             <Button
               aria-label="Página anterior"
-              variant="outline"
+              variant="secondary-outline"
               size="icon-sm"
               onClick={() =>
                 isServerPaginated
@@ -413,7 +495,7 @@ export function DataTable<TData, TValue>({
             </Button>
             <Button
               aria-label="Página siguiente"
-              variant="outline"
+              variant="secondary-outline"
               size="icon-sm"
               onClick={() =>
                 isServerPaginated ? goToPage(currentPage + 1) : table.nextPage()
@@ -424,7 +506,7 @@ export function DataTable<TData, TValue>({
             </Button>
             <Button
               aria-label="Última página"
-              variant="outline"
+              variant="secondary-outline"
               size="icon-sm"
               onClick={() =>
                 isServerPaginated

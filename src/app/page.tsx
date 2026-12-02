@@ -9,7 +9,8 @@ import BySantander from "@/assets/icons/bySantander.svg";
 import CruditaLogo from "@/assets/icons/crudita.svg";
 
 // Components
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/design-system/button";
+import { Typography } from "@/components/design-system/typography";
 
 // Libs
 import {
@@ -115,12 +116,10 @@ function WaitingForAuthCard() {
         <KeyRound className="text-primary h-7 w-7" />
       </div>
       <div className="space-y-1.5">
-        <h1 className="text-foreground text-lg font-semibold">
-          Sesión requerida
-        </h1>
-        <p className="text-muted-foreground text-sm">
+        <Typography variant="h3">Sesión requerida</Typography>
+        <Typography variant="subtitle2">
           Ingresá desde el portal de Login Unificado para acceder a Crudita.
-        </p>
+        </Typography>
       </div>
     </section>
   );
@@ -144,10 +143,8 @@ function AuthErrorCard({
         <AlertTriangle className="h-7 w-7 text-red-600" />
       </div>
       <div className="space-y-1.5">
-        <h1 className="text-foreground text-lg font-semibold">
-          Hubo un problema con tu ingreso
-        </h1>
-        <p className="text-muted-foreground text-sm">{message}</p>
+        <Typography variant="h3">Hubo un problema con tu ingreso</Typography>
+        <Typography variant="subtitle2">{message}</Typography>
       </div>
       <Button asChild size="lg" className="gap-1.5">
         <Link href={retryHref}>
@@ -156,9 +153,9 @@ function AuthErrorCard({
         </Link>
       </Button>
       {code ? (
-        <p className="text-muted-foreground text-xs">
+        <Typography variant="caption">
           Código de error: <span className="font-mono">{code}</span>
-        </p>
+        </Typography>
       ) : null}
     </section>
   );

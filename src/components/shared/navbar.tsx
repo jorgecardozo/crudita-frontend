@@ -5,6 +5,7 @@ import BySantander from "@/assets/icons/bySantander.svg";
 import CruditaLogo from "@/assets/icons/crudita.svg";
 import PowerIcon from "@/assets/icons/power.svg";
 import UserIcon from "@/assets/icons/user.svg";
+import { Typography } from "@/components/design-system/typography";
 import { signOutAction } from "@/lib/auth/actions";
 import type { SessionUser } from "@/lib/auth/session";
 
@@ -31,9 +32,13 @@ export function Navbar({ user }: { user: SessionUser | null }) {
           <div className="flex">
             <div className="flex max-w-50 items-center overflow-hidden">
               <Image src={UserIcon} alt="Usuario" width={22} height={22} />
-              <span className="ml-1 truncate text-base font-semibold">
+              <Typography
+                variant="h4"
+                component="span"
+                className="ml-1 truncate"
+              >
                 {user.name}
-              </span>
+              </Typography>
             </div>
           </div>
         )}

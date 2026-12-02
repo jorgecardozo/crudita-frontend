@@ -3,6 +3,7 @@
 import { FileUp, X } from "lucide-react";
 import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
+import { Typography } from "@/components/design-system/typography";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_ACCEPT: Record<string, string[]> = {
@@ -65,7 +66,9 @@ export function DocumentDropzone({
   if (selectedFile) {
     return (
       <div className="flex items-center justify-between rounded-md border border-input bg-muted/30 px-3 py-2">
-        <span className="truncate text-sm">{selectedFile.name}</span>
+        <Typography variant="body1" component="span" className="truncate">
+          {selectedFile.name}
+        </Typography>
         <button
           type="button"
           onClick={() => onFileSelect(null)}
@@ -90,15 +93,17 @@ export function DocumentDropzone({
       >
         <input {...getInputProps()} aria-label="Seleccionar documento" />
         <FileUp className="size-6 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">
+        <Typography variant="subtitle2">
           Arrastrá el archivo aquí o hacé click para seleccionar
-        </p>
-        <p className="text-xs text-muted-foreground">
+        </Typography>
+        <Typography variant="caption">
           PDF, JPG o PNG — máx. {maxSizeMb}MB
-        </p>
+        </Typography>
       </div>
       {rejectionMessage && (
-        <p className="mt-1 text-sm text-destructive">{rejectionMessage}</p>
+        <Typography variant="body1" className="mt-1 text-destructive">
+          {rejectionMessage}
+        </Typography>
       )}
     </div>
   );

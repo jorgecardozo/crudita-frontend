@@ -4,15 +4,14 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal, Pencil, UserRoundCog } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { SortableHeader } from "@/components/ui/data-table/sortable-header";
+import { Badge } from "@/components/design-system/badge";
+import { Button } from "@/components/design-system/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/design-system/dropdown-menu";
 import { ROUTES } from "@/lib/routes";
 import type { SupervisorRow } from "@/lib/types";
 import { ACTION_ASSIGN_MANAGER, ACTION_CHANGE_MANAGER } from "@/lib/ui-labels";
@@ -55,41 +54,35 @@ function SupervisorActions({ supervisor }: { supervisor: SupervisorRow }) {
 export const supervisorColumns: ColumnDef<SupervisorRow>[] = [
   {
     accessorKey: "id",
-    header: ({ column }) => <SortableHeader column={column} label="DNI" />,
     meta: { label: "DNI" },
   },
   {
     accessorKey: "cuitl",
-    header: ({ column }) => <SortableHeader column={column} label="Cuitl" />,
     meta: { label: "Cuitl" },
   },
   {
     accessorKey: "legajo",
-    header: ({ column }) => <SortableHeader column={column} label="Legajo" />,
     meta: { label: "Legajo" },
   },
   {
     id: "fullName",
     accessorFn: (row) => `${row.lastName}, ${row.firstName}`,
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Nombre y apellido" />
-    ),
     meta: { label: "Nombre y apellido" },
     cell: ({ row }) => `${row.original.lastName}, ${row.original.firstName}`,
   },
   {
     accessorKey: "managerName",
-    header: "Gerente",
     meta: { label: "Gerente" },
+    enableSorting: false,
   },
   {
     accessorKey: "enabled",
-    header: "Estado",
     meta: { label: "Estado" },
+    enableSorting: false,
     cell: ({ row }) => {
       const enabled = row.original.enabled;
       return (
-        <Badge variant={enabled ? "success" : "secondary"}>
+        <Badge variant={enabled ? "success" : "neutral"} className="min-w-20">
           {enabled ? "Activo" : "Inactivo"}
         </Badge>
       );
@@ -97,8 +90,9 @@ export const supervisorColumns: ColumnDef<SupervisorRow>[] = [
   },
   {
     id: "actions",
-    header: "Acciones",
+    meta: { label: "Acciones" },
     enableHiding: false,
+    enableSorting: false,
     cell: ({ row }) => <SupervisorActions supervisor={row.original} />,
   },
 ];

@@ -37,6 +37,7 @@ const rows: OfficerRow[] = [
     enabled: true,
     supervisorName: "Pérez, María",
     effectiveDate: null,
+    currentSupervisorId: null,
   },
   {
     id: "2",
@@ -48,6 +49,7 @@ const rows: OfficerRow[] = [
     enabled: false,
     supervisorName: "Lopez, Carlos",
     effectiveDate: null,
+    currentSupervisorId: null,
   },
 ];
 

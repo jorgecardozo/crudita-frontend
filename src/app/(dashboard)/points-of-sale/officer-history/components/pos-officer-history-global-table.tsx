@@ -3,10 +3,9 @@
 // Libraries
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
-
 // Components
-import { Badge } from "@/components/ui/badge";
-import { DataTable } from "@/components/ui/data-table/data-table";
+import { Badge } from "@/components/design-system/badge";
+import { DataTable } from "@/components/design-system/data-table/data-table";
 
 // Libs
 import { ROUTES } from "@/lib/routes";
@@ -36,10 +35,11 @@ const columns: ColumnDef<PosOfficerHistoryRow>[] = [
   {
     id: "pointOfSale",
     header: "Punto de Venta",
+    meta: { label: "Punto de Venta" },
     accessorFn: (row) => row.pointOfSale.business_name,
     cell: ({ row }) => (
       <Link
-        className="text-blue-600 hover:underline"
+        className="text-lupita-blue hover:underline"
         href={ROUTES.POINT_OF_SALE_DETAIL(row.original.pointOfSale.id)}
       >
         {row.original.pointOfSale.business_name}
@@ -49,11 +49,12 @@ const columns: ColumnDef<PosOfficerHistoryRow>[] = [
   {
     id: "officer",
     header: "Oficial asignado",
+    meta: { label: "Oficial asignado" },
     accessorFn: (row) => fullName(row.assignment.officer),
     cell: ({ row }) =>
       row.original.assignment.officer ? (
         <Link
-          className="text-blue-600 hover:underline"
+          className="text-lupita-blue hover:underline"
           href={ROUTES.OFFICER_DETAIL(row.original.assignment.officer.id)}
         >
           {fullName(row.original.assignment.officer)}
@@ -65,18 +66,21 @@ const columns: ColumnDef<PosOfficerHistoryRow>[] = [
   {
     id: "start_date",
     header: "Fecha inicio",
+    meta: { label: "Fecha inicio" },
     accessorFn: (row) => row.assignment.start_date,
     cell: ({ row }) => displayDate(row.original.assignment.start_date),
   },
   {
     id: "end_date",
     header: "Fecha fin",
+    meta: { label: "Fecha fin" },
     accessorFn: (row) => row.assignment.end_date,
     cell: ({ row }) => displayDate(row.original.assignment.end_date),
   },
   {
     id: "status",
     header: LABEL_VIGENTE,
+    meta: { label: LABEL_VIGENTE },
     accessorFn: (row) => (row.assignment.end_date ? LABEL_NO : LABEL_YES),
     cell: ({ row }) => (
       <Badge

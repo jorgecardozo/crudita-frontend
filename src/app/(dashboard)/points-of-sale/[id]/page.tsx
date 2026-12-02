@@ -1,12 +1,23 @@
 // Libraries
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Building2,
+  FileText,
+  Info,
+  Phone,
+  UserRoundCog,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-
 // Components
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/design-system/avatar";
+import { Badge } from "@/components/design-system/badge";
+import { Button } from "@/components/design-system/button";
+import { Typography } from "@/components/design-system/typography";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { RecordCount, Section } from "@/components/shared/detail-section";
+import { glassCardClassName } from "@/components/shared/page-header";
 // Libs
 import { ROUTES } from "@/lib/routes";
 import type { UserAssignmentDto, UserGrpcDto } from "@/lib/types";
@@ -22,34 +33,16 @@ function fullName(user?: UserGrpcDto | null) {
   return user ? `${user.last_name}, ${user.first_name}` : "—";
 }
 
-function Section({
-  title,
-  titleExtra,
-  children,
-  className,
-}: {
-  title: string;
-  titleExtra?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section
-      className={`rounded-xl border bg-card p-4 shadow-sm ${className ?? ""}`}
-    >
-      <div className="mb-3 flex items-center gap-2">
-        <h2 className="text-base font-semibold">{title}</h2>
-        {titleExtra}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[minmax(8rem,1fr)_minmax(0,2fr)] border-b py-1 text-sm last:border-0">
-      <dt className="font-medium text-muted-foreground">{label}</dt>
+      <Typography
+        variant="body1"
+        component="dt"
+        className="font-medium text-muted-foreground"
+      >
+        {label}
+      </Typography>
       <dd>{value}</dd>
     </div>
   );
@@ -57,7 +50,12 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
 
 function OfficerHistory({ assignments }: { assignments: UserAssignmentDto[] }) {
   return (
-    <Section title="Historial de oficiales">
+    <Section
+      icon={Users}
+      title="Historial de oficiales"
+      description="Oficiales asociados al punto de venta"
+      titleExtra={<RecordCount count={assignments.length} />}
+    >
       <OfficerHistoryTable assignments={assignments} />
     </Section>
   );
@@ -72,15 +70,19 @@ function Documents({
 }) {
   return (
     <Section
+      icon={FileText}
       title="Contrato"
+      description="Documentación asociada al punto de venta"
       titleExtra={
-        <Badge variant={documents.length === 0 ? "secondary" : "success"}>
+        <Badge variant={documents.length === 0 ? "neutral" : "success"}>
           {documents.length === 0 ? "No" : "Sí"}
         </Badge>
       }
     >
       {documents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Sin documentos.</p>
+        <Typography variant="body1" className="text-muted-foreground">
+          Sin documentos.
+        </Typography>
       ) : (
         <div className="space-y-2">
           {documents.map((document) => (
@@ -88,9 +90,9 @@ function Documents({
               className="flex items-center justify-between rounded-md border p-2 text-sm"
               key={document.id}
             >
-              <span className="truncate">
+              <Typography variant="body1" component="span" className="truncate">
                 {document.original_filename ?? document.file_path}
-              </span>
+              </Typography>
               <DocumentActions document={document} posId={posId} />
             </div>
           ))}
@@ -120,30 +122,96 @@ export default async function PointOfSaleDetailPage({
   const currentOfficer =
     officers.find((assignment) => !assignment.end_date)?.officer ?? pos.officer;
   const isCommercializadora = pos.type === "COMERCIALIZADORA";
+  const initials = pos.business_name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <div className="space-y-4">
-      <Button asChild size="sm" variant="outline">
-        <Link href={ROUTES.POINTS_OF_SALE}>
-          <ArrowLeft className="size-4" />
-          Volver
-        </Link>
-      </Button>
-      <header className="rounded-xl border bg-card px-4 py-3 shadow-sm">
-        <p className="text-xs text-muted-foreground">Puntos de venta</p>
-        <h1 className="mt-0.5 text-xl font-bold">{pos.business_name}</h1>
-        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-sm">
-          <span>ID: {pos.id}</span>
-          <span>·</span>
-          <span>CUIT: {pos.cuit || "—"}</span>
-          <Badge variant={pos.active ? "success" : "secondary"}>
-            {pos.active ? "Activo" : "Inactivo"}
-          </Badge>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <Breadcrumb
+            items={[
+              { label: "Puntos de Venta", href: ROUTES.POINTS_OF_SALE },
+              { label: "Detalle del punto de venta" },
+            ]}
+          />
+          <Typography variant="h1" className="mt-1">
+            Detalle del punto de venta
+          </Typography>
+          <Typography variant="subtitle2">
+            Información y asignaciones del punto de venta
+          </Typography>
         </div>
+        <Button
+          asChild
+          size="sm"
+          variant="secondary-outline"
+          className="shrink-0"
+        >
+          <Link href={ROUTES.POINTS_OF_SALE}>
+            <ArrowLeft className="size-4" />
+            Volver
+          </Link>
+        </Button>
+      </div>
+
+      <header
+        className={`${glassCardClassName} flex flex-wrap items-center gap-4 p-4`}
+      >
+        <Avatar size="lg">{initials || "—"}</Avatar>
+        <div className="min-w-0 flex-1">
+          <Typography variant="caption">Punto de venta</Typography>
+          <Typography variant="h2" className="mt-0.5">
+            {pos.business_name}
+          </Typography>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <Typography variant="body1" component="span">
+              ID: {pos.id}
+            </Typography>
+            <Typography variant="body1" component="span">
+              ·
+            </Typography>
+            <Typography variant="body1" component="span">
+              CUIT: {pos.cuit || "—"}
+            </Typography>
+            <Badge
+              variant={pos.active ? "success" : "neutral"}
+              className="min-w-20"
+            >
+              {pos.active ? "Activo" : "Inactivo"}
+            </Badge>
+          </div>
+        </div>
+        {currentOfficer && (
+          <div className="flex shrink-0 items-center gap-3 border-l pl-4">
+            <Avatar size="sm">
+              <UserRoundCog className="size-4" />
+            </Avatar>
+            <div>
+              <Typography variant="caption">Oficial vigente</Typography>
+              <Link
+                className="font-semibold text-lupita-blue hover:underline"
+                href={ROUTES.OFFICER_DETAIL(currentOfficer.id)}
+              >
+                {fullName(currentOfficer)}
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
       <div className="grid items-stretch gap-4 lg:grid-cols-3">
-        <Section className="h-full" title="Datos del punto de venta">
+        <Section
+          className="h-full"
+          icon={Building2}
+          title="Datos del punto de venta"
+          description="Información comercial y de ubicación"
+        >
           <dl>
             <InfoRow label="Razón social" value={pos.business_name} />
             <InfoRow label="CUIT" value={pos.cuit || "—"} />
@@ -158,7 +226,12 @@ export default async function PointOfSaleDetailPage({
             <InfoRow label="CP" value={contact?.zip_code || "—"} />
           </dl>
         </Section>
-        <Section className="h-full" title="Punto de venta">
+        <Section
+          className="h-full"
+          icon={Info}
+          title="Punto de venta"
+          description="Tipo, prescriptor y oficial asignado"
+        >
           <dl>
             <InfoRow label="Tipo" value={pos.type || "—"} />
             <InfoRow
@@ -171,7 +244,7 @@ export default async function PointOfSaleDetailPage({
               value={
                 currentOfficer ? (
                   <Link
-                    className="text-blue-600 hover:underline"
+                    className="text-lupita-blue hover:underline"
                     href={ROUTES.OFFICER_DETAIL(currentOfficer.id)}
                   >
                     {fullName(currentOfficer)}
@@ -183,7 +256,11 @@ export default async function PointOfSaleDetailPage({
             />
             <InfoRow
               label="Estado"
-              value={pos.active ? "Activo" : "Inactivo"}
+              value={
+                <Badge variant={pos.active ? "success" : "neutral"}>
+                  {pos.active ? "Activo" : "Inactivo"}
+                </Badge>
+              }
             />
           </dl>
         </Section>
@@ -192,7 +269,12 @@ export default async function PointOfSaleDetailPage({
             posId={posId}
             documents={documents.length ? documents : (pos.documents ?? [])}
           />
-          <Section className="flex-1" title="Información de contacto">
+          <Section
+            className="flex-1"
+            icon={Phone}
+            title="Información de contacto"
+            description="Datos de contacto del punto de venta"
+          >
             <dl>
               <InfoRow label="Contacto" value={contact?.contact_name || "—"} />
               <InfoRow

@@ -1,17 +1,19 @@
 "use client";
 
 import { format } from "date-fns";
-import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/design-system/button";
+import {
+  Combobox,
+  type ComboboxOption,
+} from "@/components/design-system/combobox";
+import { DatePicker } from "@/components/design-system/date-picker";
+import { FormField } from "@/components/design-system/form-field";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { FormField } from "@/components/shared/form-field";
 import { FormPageLayout } from "@/components/shared/form-page-layout";
 import { ReadonlyField } from "@/components/shared/readonly-field";
-import { Button } from "@/components/ui/button";
-import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
-import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/lib/routes";
 import { assignOfficerToPointOfSaleAction } from "../actions";
 
@@ -118,12 +120,7 @@ export function AssignOfficerForm({
           required
           error={errors.startDate}
         >
-          <Input
-            id="startDate"
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-          />
+          <DatePicker value={startDate} onValueChange={setStartDate} />
         </FormField>
       </div>
 
@@ -131,14 +128,13 @@ export function AssignOfficerForm({
       <div className="mt-8 flex justify-end gap-3">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary-outline"
           onClick={() => router.push(ROUTES.POINTS_OF_SALE)}
         >
           Cancelar
         </Button>
-        <Button type="button" onClick={handleSubmitClick} disabled={isPending}>
-          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Asignar Oficial
+        <Button type="button" onClick={handleSubmitClick} loading={isPending}>
+          Asignar
         </Button>
       </div>
 

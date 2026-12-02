@@ -1,22 +1,17 @@
 "use client";
 
 import { format } from "date-fns";
-import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { FormField } from "@/components/shared/form-field";
-import { FormPageLayout } from "@/components/shared/form-page-layout";
-import { ReadonlyField } from "@/components/shared/readonly-field";
-import { Button } from "@/components/ui/button";
-import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
-import { Input } from "@/components/ui/input";
-import { ROUTES } from "@/lib/routes";
+import { Button } from "@/components/design-system/button";
 import {
-  ACTION_ASSIGN_SUPERVISOR,
-  ACTION_CHANGE_SUPERVISOR,
-} from "@/lib/ui-labels";
+  Combobox,
+  type ComboboxOption,
+} from "@/components/design-system/combobox";
+import { DatePicker } from "@/components/design-system/date-picker";
+import { FormField } from "@/components/design-system/form-field";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ReadonlyField } from "@/components/shared/readonly-field";
 import { reassignSupervisorAction } from "../actions";
 
 interface ReassignSupervisorFormProps {
@@ -27,6 +22,8 @@ interface ReassignSupervisorFormProps {
   currentSupervisorStartDate: string | null;
   currentSupervisorId: string | null;
   supervisorOptions: ComboboxOption[];
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }
 
 export function ReassignSupervisorForm({
@@ -37,8 +34,9 @@ export function ReassignSupervisorForm({
   currentSupervisorStartDate,
   currentSupervisorId,
   supervisorOptions,
+  onSuccess,
+  onCancel,
 }: ReassignSupervisorFormProps) {
-  const router = useRouter();
   const [supervisorId, setSupervisorId] = useState(currentSupervisorId ?? "");
   const [effectiveDate, setEffectiveDate] = useState(
     format(new Date(), "yyyy-MM-dd"),
@@ -89,8 +87,7 @@ export function ReassignSupervisorForm({
         toast.success(
           `Supervisor reasignado exitosamente para ${officerName}.`,
         );
-        router.push(ROUTES.OFFICERS);
-        router.refresh();
+        onSuccess?.();
       } else {
         toast.error(result.error);
       }
@@ -107,16 +104,8 @@ export function ReassignSupervisorForm({
   )?.label;
 
   return (
-    <FormPageLayout
-      title={
-        currentSupervisorId
-          ? ACTION_CHANGE_SUPERVISOR
-          : ACTION_ASSIGN_SUPERVISOR
-      }
-      description={`Oficial: ${officerName} (Legajo ${officerLegajo})`}
-      backHref={ROUTES.OFFICERS}
-    >
-      <div className="grid gap-6 sm:grid-cols-2">
+    <div className="space-y-6">
+      <div className="grid gap-6 @sm:grid-cols-2">
         {/* ── Readonly officer info ── */}
         <ReadonlyField label="Oficial" value={officerName} />
         <ReadonlyField label="Legajo" value={officerLegajo} />
@@ -155,33 +144,22 @@ export function ReassignSupervisorForm({
           required
           error={errors.effectiveDate}
         >
-          <Input
-            id="effectiveDate"
-            type="date"
-            value={effectiveDate}
-            onChange={(e) => setEffectiveDate(e.target.value)}
-          />
+          <DatePicker value={effectiveDate} onValueChange={setEffectiveDate} />
         </FormField>
       </div>
 
       {/* ── Actions ── */}
-      <div className="mt-8 flex justify-end gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => router.push(ROUTES.OFFICERS)}
-        >
+      <div className="flex justify-end gap-3">
+        <Button type="button" variant="secondary-outline" onClick={onCancel}>
           Cancelar
         </Button>
         <Button
           type="button"
           onClick={handleSubmitClick}
-          disabled={isPending || supervisorId === (currentSupervisorId ?? "")}
+          disabled={supervisorId === (currentSupervisorId ?? "")}
+          loading={isPending}
         >
-          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {currentSupervisorId
-            ? ACTION_CHANGE_SUPERVISOR
-            : ACTION_ASSIGN_SUPERVISOR}
+          {currentSupervisorId ? "Cambiar" : "Asignar"}
         </Button>
       </div>
 
@@ -195,6 +173,6 @@ export function ReassignSupervisorForm({
         onConfirm={handleConfirm}
         isPending={isPending}
       />
-    </FormPageLayout>
+    </div>
   );
 }

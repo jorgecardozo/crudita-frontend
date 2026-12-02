@@ -1,16 +1,18 @@
 // Libraries
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, IdCard, Store, UserRoundCog, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-
 // Components
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/design-system/avatar";
+import { Badge } from "@/components/design-system/badge";
+import { Button } from "@/components/design-system/button";
+import { Typography } from "@/components/design-system/typography";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { RecordCount, Section } from "@/components/shared/detail-section";
+import { glassCardClassName } from "@/components/shared/page-header";
 
 // Libs
 import { ROUTES } from "@/lib/routes";
-
 // Types
 import type {
   PointOfSaleAssignmentDto,
@@ -40,29 +42,16 @@ function fullName(user?: UserGrpcDto | null) {
   return user ? `${user.last_name}, ${user.first_name}` : "—";
 }
 
-function Section({
-  title,
-  children,
-  className,
-}: {
-  title: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section
-      className={`rounded-xl border bg-card p-4 shadow-sm ${className ?? ""}`}
-    >
-      <h2 className="mb-3 text-base font-semibold">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[minmax(7rem,1fr)_minmax(0,2fr)] border-b py-1.5 text-sm last:border-0">
-      <dt className="font-medium text-muted-foreground">{label}</dt>
+      <Typography
+        variant="body1"
+        component="dt"
+        className="font-medium text-muted-foreground"
+      >
+        {label}
+      </Typography>
       <dd>{value}</dd>
     </div>
   );
@@ -74,7 +63,13 @@ function SupervisorHistory({
   assignments: UserRelationDto[];
 }) {
   return (
-    <Section className="h-full" title="Historial de supervisores">
+    <Section
+      className="h-full"
+      icon={Users}
+      title="Historial de supervisores"
+      description="Supervisores asociados al oficial"
+      titleExtra={<RecordCount count={assignments.length} />}
+    >
       <SupervisorHistoryTable assignments={assignments} />
     </Section>
   );
@@ -95,7 +90,12 @@ function PosAssignments({
   );
 
   return (
-    <Section title="Asignaciones">
+    <Section
+      icon={Store}
+      title="Asignaciones"
+      description="Puntos de venta asociados al oficial"
+      titleExtra={<RecordCount count={filtered.length} />}
+    >
       <div className="space-y-4">
         <DetailQueryControls />
         <PosAssignmentsTable assignments={filtered} />
@@ -124,30 +124,94 @@ export default async function OfficerDetailPage({
   const query = paramsValue.query ?? "";
   const enabled =
     officer.user_app_enabled === true || officer.user_app_enabled === 1;
+  const currentSupervisorAssignment = supervisors.find((a) => !a.end_date);
+  const currentSupervisor =
+    currentSupervisorAssignment?.related_user ??
+    currentSupervisorAssignment?.user;
+  const initials =
+    `${officer.last_name?.[0] ?? ""}${officer.first_name?.[0] ?? ""}`.toUpperCase();
 
   return (
     <div className="space-y-4">
-      <Button asChild size="sm" variant="outline">
-        <Link href={ROUTES.OFFICERS}>
-          <ArrowLeft className="size-4" />
-          Volver
-        </Link>
-      </Button>
-      <header className="rounded-xl border bg-card p-4 shadow-sm">
-        <p className="text-xs text-muted-foreground">Oficial comercial</p>
-        <h1 className="mt-0.5 text-xl font-bold">{fullName(officer)}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-          <span>Legajo: {officer.legajo || "—"}</span>
-          <span>·</span>
-          <span>ID: {officer.id}</span>
-          <Badge variant={enabled ? "success" : "secondary"}>
-            {enabled ? "Vigente" : "Inactivo"}
-          </Badge>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <Breadcrumb
+            items={[
+              { label: "Oficiales", href: ROUTES.OFFICERS },
+              { label: "Detalle del oficial" },
+            ]}
+          />
+          <Typography variant="h1" className="mt-1">
+            Detalle del oficial
+          </Typography>
+          <Typography variant="subtitle2">
+            Información y asignaciones del oficial comercial
+          </Typography>
         </div>
+        <Button
+          asChild
+          size="sm"
+          variant="secondary-outline"
+          className="shrink-0"
+        >
+          <Link href={ROUTES.OFFICERS}>
+            <ArrowLeft className="size-4" />
+            Volver
+          </Link>
+        </Button>
+      </div>
+
+      <header
+        className={`${glassCardClassName} flex flex-wrap items-center gap-4 p-4`}
+      >
+        <Avatar size="lg">{initials || "—"}</Avatar>
+        <div className="min-w-0 flex-1">
+          <Typography variant="caption">Oficial comercial</Typography>
+          <Typography variant="h2" className="mt-0.5">
+            {fullName(officer)}
+          </Typography>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <Typography variant="body1" component="span">
+              Legajo: {officer.legajo || "—"}
+            </Typography>
+            <Typography variant="body1" component="span">
+              ·
+            </Typography>
+            <Typography variant="body1" component="span">
+              ID: {officer.id}
+            </Typography>
+            <Badge
+              variant={enabled ? "success" : "neutral"}
+              className="min-w-20"
+            >
+              {enabled ? "Vigente" : "Inactivo"}
+            </Badge>
+          </div>
+        </div>
+        {currentSupervisor && (
+          <div className="flex shrink-0 items-center gap-3 border-l pl-4">
+            <Avatar size="sm">
+              <UserRoundCog className="size-4" />
+            </Avatar>
+            <div>
+              <Typography variant="caption">Supervisor vigente</Typography>
+              {/* No dedicated supervisor detail page exists yet (only the
+                  reassign-manager /edit route) -- plain text, not a link
+                  to somewhere that 404s. */}
+              <Typography variant="h4" component="p">
+                {fullName(currentSupervisor)}
+              </Typography>
+            </div>
+          </div>
+        )}
       </header>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Section title="Datos del oficial">
+        <Section
+          icon={IdCard}
+          title="Datos del oficial"
+          description="Información personal y de registro"
+        >
           <dl>
             <InfoRow label="DNI" value={officer.id} />
             <InfoRow label="Nombre y apellido" value={fullName(officer)} />
@@ -163,7 +227,11 @@ export default async function OfficerDetailPage({
             />
             <InfoRow
               label="Estado"
-              value={officer.status || (enabled ? "Activo" : "Inactivo")}
+              value={
+                <Badge variant={enabled ? "success" : "neutral"}>
+                  {enabled ? "Activo" : "Inactivo"}
+                </Badge>
+              }
             />
           </dl>
         </Section>

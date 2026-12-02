@@ -53,9 +53,17 @@ export function FilterChips({ filters, className }: FilterChipsProps) {
       {chips.map((chip) => (
         <span
           key={chip.key}
-          className="flex items-center gap-1.5 rounded-full border border-lupita-blue-border bg-lupita-blue/5 py-1 pl-3 pr-1.5 text-xs text-lupita-blue"
+          // h-8 (not just py-1): matches the search input and the
+          // Filtros/Columnas icon buttons sharing this row -- a chip
+          // sized by its own text + 4px padding came out visibly shorter
+          // than everything else next to it, which read as "not aligned"
+          // even though every item was already items-center'd.
+          className="flex h-8 items-center gap-1.5 rounded-full border border-lupita-blue-border bg-lupita-blue/5 pl-3 pr-1.5 text-xs text-lupita-blue"
         >
-          <span className="whitespace-nowrap font-bold leading-none">
+          <span
+            className="max-w-48 truncate font-bold leading-none"
+            title={`${chip.label}: ${chip.value}`}
+          >
             {chip.label}: {chip.value}
           </span>
           <button

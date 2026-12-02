@@ -1,10 +1,9 @@
 import { Suspense } from "react";
-import { ApiErrorBanner } from "@/components/shared/api-error-banner";
-import { FilterPanel } from "@/components/shared/filter-panel";
+import { Typography } from "@/components/design-system/typography";
 import { STATUS_FILTER_VALUES } from "@/lib/status-filter.constants";
+import { getSupervisorsForCombobox } from "../supervisors/actions";
 import { getOfficersAction } from "./actions";
-import { OFFICER_FILTERS } from "./components/officer-filters";
-import { OfficersTable } from "./components/officers-table";
+import { OfficersPanel } from "./components/officers-panel";
 
 export default async function OfficersPage({
   searchParams,
@@ -21,26 +20,33 @@ export default async function OfficersPage({
     query: typeof params.query === "string" ? params.query : undefined,
   };
 
-  const result = await getOfficersAction(filters);
+  const [result, supervisorResult] = await Promise.all([
+    getOfficersAction(filters),
+    getSupervisorsForCombobox(),
+  ]);
   const data = result.success ? result.data : [];
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-1 flex-col gap-4">
       <Suspense
         fallback={
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Oficiales</h1>
+            <Typography variant="h1">Oficiales</Typography>
           </div>
         }
       >
-        <FilterPanel filters={OFFICER_FILTERS}>
-          <h1 className="text-2xl font-bold">Oficiales</h1>
-        </FilterPanel>
+        <OfficersPanel
+          data={data}
+          supervisorOptions={
+            supervisorResult.success ? supervisorResult.data : []
+          }
+          error={
+            result.success
+              ? undefined
+              : { message: result.error, errorType: result.errorType }
+          }
+        />
       </Suspense>
-      {!result.success && (
-        <ApiErrorBanner message={result.error} errorType={result.errorType} />
-      )}
-      <OfficersTable data={data} />
     </section>
   );
 }

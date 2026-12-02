@@ -119,7 +119,7 @@ describe("PosAssignmentsTable", () => {
       name: "ELVIS AUTOMOTORES SRL",
     });
     expect(link.getAttribute("href")).toBe("/points-of-sale/9");
-    expect(link.className).toContain("text-blue-600");
+    expect(link.className).toContain("text-lupita-blue");
   });
 
   it("shows the empty message when there are no assignments", () => {

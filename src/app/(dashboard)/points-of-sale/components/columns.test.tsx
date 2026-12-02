@@ -77,22 +77,22 @@ async function openMenu() {
 }
 
 describe("PointOfSaleActions", () => {
-  it("lists all row actions, including Cargar Documento", async () => {
+  it("lists all row actions except Editar, including Cargar Documento", async () => {
     render(<PointOfSaleActions pos={pos} allowMultipleDocuments={false} />);
     await openMenu();
 
-    expect(screen.getByText("Editar")).toBeTruthy();
+    expect(screen.queryByText("Editar")).toBeNull();
     expect(screen.getByText("Asignar Oficial")).toBeTruthy();
     expect(screen.getByText("Cargar Documento")).toBeTruthy();
     expect(screen.getByText("Inhabilitar")).toBeTruthy();
   });
 
-  it("navigates to the edit route when Editar is clicked", async () => {
+  it("navigates to the assign-officer route when Asignar Oficial is clicked", async () => {
     render(<PointOfSaleActions pos={pos} allowMultipleDocuments={false} />);
     await openMenu();
-    await userEvent.click(screen.getByText("Editar"));
+    await userEvent.click(screen.getByText("Asignar Oficial"));
 
-    expect(push).toHaveBeenCalledWith("/points-of-sale/42/edit");
+    expect(push).toHaveBeenCalledWith("/points-of-sale/42/assign-officer");
   });
 
   it("opens the upload dialog when Cargar Documento is clicked", async () => {

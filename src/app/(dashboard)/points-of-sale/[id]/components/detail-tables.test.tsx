@@ -56,7 +56,7 @@ describe("OfficerHistoryTable", () => {
 
     const link = screen.getByRole("link", { name: "Barello, Agostina" });
     expect(link.getAttribute("href")).toBe("/officers/20090008");
-    expect(link.className).toContain("text-blue-600");
+    expect(link.className).toContain("text-lupita-blue");
     expect(screen.getByText("Sí")).toBeTruthy();
   });
 

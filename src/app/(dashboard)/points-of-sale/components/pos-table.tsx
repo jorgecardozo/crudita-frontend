@@ -1,7 +1,9 @@
 "use client";
 
+import type { VisibilityState } from "@tanstack/react-table";
+import type { Dispatch, SetStateAction } from "react";
 import { useMemo } from "react";
-import { DataTable } from "@/components/ui/data-table/data-table";
+import { DataTable } from "@/components/design-system/data-table/data-table";
 import type { PointOfSaleDto } from "@/lib/types";
 import { getPointOfSaleColumns } from "./columns";
 
@@ -12,6 +14,9 @@ interface PointsOfSaleTableProps {
   pageSize: number;
   /** AppConfig FrontFeatureFlags -> allowMultiplePosDocuments. */
   allowMultipleDocuments: boolean;
+  columnVisibility?: VisibilityState;
+  onColumnVisibilityChange?: Dispatch<SetStateAction<VisibilityState>>;
+  onRowClick?: (row: PointOfSaleDto) => void;
 }
 
 export function PointsOfSaleTable({
@@ -20,6 +25,9 @@ export function PointsOfSaleTable({
   currentPage,
   pageSize,
   allowMultipleDocuments,
+  columnVisibility,
+  onColumnVisibilityChange,
+  onRowClick,
 }: PointsOfSaleTableProps) {
   const columns = useMemo(
     () => getPointOfSaleColumns(allowMultipleDocuments),
@@ -34,6 +42,9 @@ export function PointsOfSaleTable({
       pageCount={pageCount}
       currentPage={currentPage}
       pageSize={pageSize}
+      columnVisibility={columnVisibility}
+      onColumnVisibilityChange={onColumnVisibilityChange}
+      onRowClick={onRowClick}
     />
   );
 }

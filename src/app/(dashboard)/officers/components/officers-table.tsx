@@ -1,15 +1,35 @@
 "use client";
 
-import { DataTable } from "@/components/ui/data-table/data-table";
+import type { VisibilityState } from "@tanstack/react-table";
+import type { Dispatch, SetStateAction } from "react";
+import { useMemo } from "react";
+import { DataTable } from "@/components/design-system/data-table/data-table";
 import type { OfficerRow } from "@/lib/types";
-import { officerColumns } from "./columns";
+import { getOfficerColumns } from "./columns";
 
-export function OfficersTable({ data }: { data: OfficerRow[] }) {
+export function OfficersTable({
+  data,
+  columnVisibility,
+  onColumnVisibilityChange,
+  onSupervisorClick,
+}: {
+  data: OfficerRow[];
+  columnVisibility?: VisibilityState;
+  onColumnVisibilityChange?: Dispatch<SetStateAction<VisibilityState>>;
+  onSupervisorClick: (officer: OfficerRow) => void;
+}) {
+  const columns = useMemo(
+    () => getOfficerColumns(onSupervisorClick),
+    [onSupervisorClick],
+  );
+
   return (
     <DataTable
-      columns={officerColumns}
+      columns={columns}
       data={data}
       emptyMessage="No se encontraron oficiales."
+      columnVisibility={columnVisibility}
+      onColumnVisibilityChange={onColumnVisibilityChange}
     />
   );
 }

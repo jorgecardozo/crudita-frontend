@@ -44,24 +44,28 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* Santander brand tokens */
+  /* Santander brand tokens — flat, not var()-indirected: the corporate red
+     stays the exact same #ec0000 in light AND dark mode on purpose (brand
+     continuity), so there's nothing for .dark below to override here. */
   --color-santander: #ec0000;
   --color-santander-dark: #cc0000;
   --color-santander-light: #ff1a1a;
-  /* Same pale blue-grey lupita-frontend uses for its table header band —
-     borrowed here for a neutral hover that doesn't compete with the red
-     active/primary color (unlike --color-input's more saturated blue,
-     which lupita reserves for active/focused states, not plain hover). */
-  --color-table-header: #f5f9fa;
-  /* lupita-frontend's table border (header bottom rule + row dividers) —
-     paler/bluer than this project's generic shadcn --border gray. */
-  --color-table-border: #d9e8ef;
-  /* lupita-frontend's own "--color-input" blue (not this project's shadcn
-     --input, which is an unrelated neutral gray token for plain form
-     borders) — reserved there for active/focused states and floating
-     labels, never plain hover. Named lupita-* to keep the two apart. */
-  --color-lupita-blue: #3f8eaf;
-  --color-lupita-blue-border: #b2d2df;
+  /* The rest go through var(--x) indirection (not a flat hex) so .dark
+     can override the raw custom property per mode, same pattern as
+     --color-background: var(--background) above. */
+  --color-table-header: var(--table-header);
+  --color-table-border: var(--table-border);
+  --color-lupita-blue: var(--lupita-blue);
+  --color-lupita-blue-border: var(--lupita-blue-border);
+  /* Semantic status colors (MUI's palette.success/warning/info, minus a
+     dedicated "error" -- --destructive already covers that role). One
+     color per status, not a separate background/foreground pair: callers
+     tint it themselves the same way the destructive badge variant already
+     does (bg-success/10, text-success, border-success/20), so adding a
+     status here never means inventing a second convention. */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
 }
 
 :root {
@@ -71,8 +75,9 @@
      and are currently missing from src/assets/fonts/ (only a .gitkeep).
      Drop the real files in and restore the localFont() call in fonts.ts to
      replace this system-font stack with the real corporate typeface. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -105,40 +110,69 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.519 0.239 25.4);
+  /* Raw values behind the @theme inline var() indirection above — light
+     mode is the existing lupita-frontend-matched palette, unchanged. */
+  --table-header: #f5f9fa;
+  --table-border: #d9e8ef;
+  --lupita-blue: #3f8eaf;
+  --lupita-blue-border: #b2d2df;
+  --success: oklch(0.6 0.15 145);
+  --warning: oklch(0.75 0.15 80);
+  --info: oklch(0.6 0.2 250);
 }
 
+/* Dark palette: a dark blue-grey base (not pure black/grey) with the same
+   Santander red and the SAME blue family as light mode's lupita-blue, just
+   lightened for contrast against a dark background — elevated surfaces
+   (sidebar → table → table header) get progressively LIGHTER, never
+   darker, matching how dark mode should read depth (dimming, not
+   inverting). */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.588 0.22 25.4);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #101820;
+  --foreground: #e7eef2;
+  --card: #17232c;
+  --card-foreground: #e7eef2;
+  --popover: #17232c;
+  --popover-foreground: #e7eef2;
+  --primary: #ec0000;
+  --primary-foreground: #ffffff;
+  --secondary: #1b2932;
+  --secondary-foreground: #e7eef2;
+  --muted: #1c2b34;
+  --muted-foreground: #aab8bf;
+  --accent: #1c2b34;
+  --accent-foreground: #e7eef2;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.588 0.22 25.4);
+  --border: #2b3b44;
+  --input: #2b3b44;
+  --ring: #79c7df;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.588 0.22 25.4);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.588 0.22 25.4);
+  --sidebar: #16212a;
+  --sidebar-foreground: #e7eef2;
+  --sidebar-primary: #ec0000;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1c2b34;
+  --sidebar-accent-foreground: #e7eef2;
+  --sidebar-border: #2b3b44;
+  --sidebar-ring: #79c7df;
+  --table-header: #1c2b34;
+  --table-border: #2b3b44;
+  --lupita-blue: #79c7df;
+  /* A darker, desaturated tint of the accent blue (not the pale light-mode
+     value, which would glow against a dark background) -- same
+     relationship light mode has between lupita-blue and lupita-blue-
+     border, just inverted in direction (tinted toward the background
+     instead of toward white). */
+  --lupita-blue-border: #2f4a58;
+  /* Lightened for contrast against the dark background, same direction
+     --destructive and --ring already move in this block. */
+  --success: oklch(0.72 0.17 145);
+  --warning: oklch(0.8 0.15 85);
+  --info: oklch(0.75 0.17 250);
 }
 
 @layer base {

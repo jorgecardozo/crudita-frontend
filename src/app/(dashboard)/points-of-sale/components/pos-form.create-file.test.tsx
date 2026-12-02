@@ -97,9 +97,7 @@ describe("PointOfSaleForm — create mode file wiring", () => {
       screen.getByLabelText("Seleccionar documento"),
       file,
     );
-    await userEvent.click(
-      screen.getByRole("button", { name: /crear punto de venta/i }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /^crear$/i }));
 
     await waitFor(() => {
       expect(mockedCreatePointOfSaleAction).toHaveBeenCalledWith(
@@ -121,9 +119,7 @@ describe("PointOfSaleForm — create mode file wiring", () => {
     });
     expect(codeInput.getAttribute("required")).toBeNull();
 
-    await userEvent.click(
-      screen.getByRole("button", { name: /crear punto de venta/i }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /^crear$/i }));
 
     expect(
       await screen.findByText("El código de prescriptor es obligatorio"),
@@ -145,9 +141,7 @@ describe("PointOfSaleForm — create mode file wiring", () => {
       />,
     );
 
-    await userEvent.click(
-      screen.getByRole("button", { name: /crear punto de venta/i }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /^crear$/i }));
 
     await waitFor(() => {
       expect(mockedCreatePointOfSaleAction).toHaveBeenCalledWith(

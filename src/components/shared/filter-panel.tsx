@@ -8,6 +8,10 @@ interface FilterPanelProps {
   filters: FilterField[];
   children?: React.ReactNode;
   headerActions?: React.ReactNode;
+  /** Rendered right after Filtros, same row -- typically DataTable's
+   * ColumnsToggle, built from the table instance DataTable handed back
+   * via its own onTableReady prop. */
+  filterBarActions?: React.ReactNode;
   className?: string;
 }
 
@@ -21,22 +25,30 @@ export function FilterPanel({
   filters,
   children,
   headerActions,
+  filterBarActions,
   className,
 }: FilterPanelProps) {
   return (
     <div className={cn("space-y-4", className)}>
-      <div className="flex items-center justify-between">
-        {children}
-
-        {headerActions}
-      </div>
+      {/* children/headerActions are now optional: list pages moved their
+          <h1>/"Nuevo" button into PageHeader (see page-header.tsx), so this
+          row only renders when a caller still uses the old pattern. */}
+      {(children || headerActions) && (
+        <div className="flex items-center justify-between">
+          {children}
+          {headerActions}
+        </div>
+      )}
 
       {/* Chips on the left (which filter is narrowing the list, and a way
           to drop just that one) share this row with Buscar/Filtros on the
           right -- it already sits directly above the table. */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <FilterChips filters={filters} />
-        <UnifiedFilterBar filters={filters} className="ml-auto" />
+        <div className="ml-auto flex items-center gap-2">
+          <UnifiedFilterBar filters={filters} />
+          {filterBarActions}
+        </div>
       </div>
     </div>
   );

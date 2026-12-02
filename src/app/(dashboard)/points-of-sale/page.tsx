@@ -1,12 +1,14 @@
 import { Suspense } from "react";
-import { ApiErrorBanner } from "@/components/shared/api-error-banner";
-import { CreateButton } from "@/components/shared/create-button";
-import { FilterPanel } from "@/components/shared/filter-panel";
+import { Typography } from "@/components/design-system/typography";
 import { getConfig } from "@/lib/config";
 import { STATUS_FILTER_VALUES } from "@/lib/status-filter.constants";
-import { getPointsOfSaleAction } from "./actions";
-import { POS_FILTERS } from "./components/pos-filters";
-import { PointsOfSaleTable } from "./components/pos-table";
+import {
+  getAlliancesForCombobox,
+  getGroupsForCombobox,
+  getPointsOfSaleAction,
+  getProvincesForCombobox,
+} from "./actions";
+import { PointsOfSalePanel } from "./components/points-of-sale-panel";
 
 export default async function PointsOfSalePage({
   searchParams,
@@ -25,10 +27,14 @@ export default async function PointsOfSalePage({
   const page = typeof params.page === "string" ? Number(params.page) : 0;
   const size = typeof params.size === "string" ? Number(params.size) : 10;
 
-  const [result, { flags }] = await Promise.all([
-    getPointsOfSaleAction({ active, query, page, size }),
-    getConfig(),
-  ]);
+  const [result, { flags }, groupResult, allianceResult, provinceResult] =
+    await Promise.all([
+      getPointsOfSaleAction({ active, query, page, size }),
+      getConfig(),
+      getGroupsForCombobox(),
+      getAlliancesForCombobox(),
+      getProvincesForCombobox(),
+    ]);
   const data = result.success ? result.data : [];
   const totalPages = result.success ? result.totalPages : 0;
   const currentPage = result.success ? result.currentPage : 0;
@@ -38,36 +44,30 @@ export default async function PointsOfSalePage({
   const allowMultipleDocuments = flags.allowMultiplePosDocuments === true;
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-1 flex-col gap-4">
       <Suspense
         fallback={
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Puntos de Venta</h1>
+            <Typography variant="h1">Puntos de Venta</Typography>
           </div>
         }
       >
-        <FilterPanel
-          filters={POS_FILTERS}
-          headerActions={
-            <CreateButton
-              href="/points-of-sale/new"
-              label="Nuevo Punto de Venta"
-            />
+        <PointsOfSalePanel
+          data={data}
+          pageCount={totalPages}
+          currentPage={currentPage}
+          pageSize={size}
+          allowMultipleDocuments={allowMultipleDocuments}
+          groupOptions={groupResult.success ? groupResult.data : []}
+          allianceOptions={allianceResult.success ? allianceResult.data : []}
+          provinceOptions={provinceResult.success ? provinceResult.data : []}
+          error={
+            result.success
+              ? undefined
+              : { message: result.error, errorType: result.errorType }
           }
-        >
-          <h1 className="text-2xl font-bold">Puntos de Venta</h1>
-        </FilterPanel>
+        />
       </Suspense>
-      {!result.success && (
-        <ApiErrorBanner message={result.error} errorType={result.errorType} />
-      )}
-      <PointsOfSaleTable
-        data={data}
-        pageCount={totalPages}
-        currentPage={currentPage}
-        pageSize={size}
-        allowMultipleDocuments={allowMultipleDocuments}
-      />
     </section>
   );
 }

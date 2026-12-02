@@ -5,7 +5,8 @@ import { Check, ChevronRight, ListFilter } from "lucide-react";
 import { useState } from "react";
 
 // Components
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/design-system/button";
+import { Typography } from "@/components/design-system/typography";
 import {
   Popover,
   PopoverContent,
@@ -162,9 +163,12 @@ export function FilterPopover({
             })}
 
             {!activeGroup && (
-              <p className="px-3 py-4 text-sm text-muted-foreground">
+              <Typography
+                variant="body1"
+                className="px-3 py-4 text-muted-foreground"
+              >
                 Sin filtros disponibles
-              </p>
+              </Typography>
             )}
           </div>
         </div>

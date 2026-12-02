@@ -1,0 +1,229 @@
+"use client";
+
+import type { VisibilityState } from "@tanstack/react-table";
+import { Plus, Store } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useRef, useState } from "react";
+import { Badge } from "@/components/design-system/badge";
+import { Button } from "@/components/design-system/button";
+import type { ComboboxOption } from "@/components/design-system/combobox";
+import { ColumnsToggle } from "@/components/design-system/data-table/columns-toggle";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/design-system/sheet";
+import { ApiErrorBanner } from "@/components/shared/api-error-banner";
+import { FilterPanel } from "@/components/shared/filter-panel";
+import { PageHeader } from "@/components/shared/page-header";
+import type { ActionErrorType, PointOfSaleDto } from "@/lib/types";
+import { getPointOfSaleColumns } from "./columns";
+import { POS_FILTERS } from "./pos-filters";
+import { PointOfSaleForm } from "./pos-form";
+import { PointsOfSaleTable } from "./pos-table";
+
+/**
+ * FilterPanel and PointsOfSaleTable are independent client components (the
+ * page that renders them is an async Server Component, so neither can be a
+ * descendant of the other) -- this owns columnVisibility itself and hands
+ * the SAME state down to both, so FilterPanel can render its ColumnsToggle
+ * right next to Filtros. See SupervisorsPanel for why this isn't threading
+ * the live react-table instance across that boundary instead.
+ */
+type SheetState = { mode: "create" } | { mode: "edit"; pos: PointOfSaleDto };
+
+export function PointsOfSalePanel({
+  data,
+  pageCount,
+  currentPage,
+  pageSize,
+  allowMultipleDocuments,
+  groupOptions,
+  allianceOptions,
+  provinceOptions,
+  error,
+}: {
+  data: PointOfSaleDto[];
+  pageCount: number;
+  currentPage: number;
+  pageSize: number;
+  allowMultipleDocuments: boolean;
+  groupOptions: ComboboxOption[];
+  allianceOptions: ComboboxOption[];
+  provinceOptions: ComboboxOption[];
+  error?: { message: string; errorType?: ActionErrorType };
+}) {
+  const router = useRouter();
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [sheetState, setSheetState] = useState<SheetState | null>(null);
+  // Clicking a row has to swap this panel's content, not dismiss it -- so
+  // the Sheet is non-modal and this is the one exemption to its own
+  // outside-click dismissal: a click that lands inside the table doesn't
+  // count as "outside" even though it's outside the Sheet's own DOM.
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+  const columns = useMemo(
+    () => getPointOfSaleColumns(allowMultipleDocuments),
+    [allowMultipleDocuments],
+  );
+
+  const closeSheet = () => setSheetState(null);
+  const handleSaved = () => {
+    closeSheet();
+    router.refresh();
+  };
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Red Comercial"
+        title="Puntos de Venta"
+        description="Consultá la información de los puntos de venta"
+        icon={Store}
+        action={
+          <Button
+            size="sm"
+            className="gap-1"
+            onClick={() => setSheetState({ mode: "create" })}
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo
+          </Button>
+        }
+      />
+      <FilterPanel
+        filters={POS_FILTERS}
+        filterBarActions={
+          <ColumnsToggle
+            columns={columns}
+            columnVisibility={columnVisibility}
+            onColumnVisibilityChange={setColumnVisibility}
+          />
+        }
+      />
+      {error && (
+        <ApiErrorBanner message={error.message} errorType={error.errorType} />
+      )}
+      <div ref={tableContainerRef} className="flex flex-1 flex-col">
+        <PointsOfSaleTable
+          data={data}
+          pageCount={pageCount}
+          currentPage={currentPage}
+          pageSize={pageSize}
+          allowMultipleDocuments={allowMultipleDocuments}
+          columnVisibility={columnVisibility}
+          onColumnVisibilityChange={setColumnVisibility}
+          onRowClick={(pos) => setSheetState({ mode: "edit", pos })}
+        />
+      </div>
+
+      <Sheet
+        open={sheetState !== null}
+        onOpenChange={(open) => {
+          if (!open) closeSheet();
+        }}
+      >
+        <SheetContent
+          onInteractOutside={(e) => {
+            if (tableContainerRef.current?.contains(e.target as Node)) {
+              e.preventDefault();
+            }
+          }}
+        >
+          <SheetHeader>
+            <div className="flex items-center justify-between gap-2 pr-8">
+              <SheetTitle>
+                {sheetState?.mode === "create"
+                  ? "Puntos de Venta / Nuevo"
+                  : "Puntos de Venta / Editar"}
+              </SheetTitle>
+              {sheetState?.mode === "edit" && (
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <Badge variant="blue">{sheetState.pos.business_name}</Badge>
+                  <Badge variant="outline">Código {sheetState.pos.code}</Badge>
+                </div>
+              )}
+            </div>
+            <SheetDescription>
+              {sheetState?.mode === "create"
+                ? "Complete los datos para dar de alta un punto de venta."
+                : ""}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto px-6 pb-6">
+            {sheetState?.mode === "create" && (
+              <PointOfSaleForm
+                key="create"
+                mode="create"
+                groupOptions={groupOptions}
+                allianceOptions={allianceOptions}
+                provinceOptions={provinceOptions}
+                allowMultipleDocuments={allowMultipleDocuments}
+                onSuccess={handleSaved}
+                onCancel={closeSheet}
+              />
+            )}
+            {sheetState?.mode === "edit" && (
+              <PointOfSaleForm
+                key={sheetState.pos.id}
+                mode="edit"
+                posId={sheetState.pos.id}
+                groupOptions={groupOptions}
+                allianceOptions={allianceOptions}
+                provinceOptions={provinceOptions}
+                allowMultipleDocuments={allowMultipleDocuments}
+                documents={sheetState.pos.documents}
+                defaultValues={toFormValues(sheetState.pos)}
+                onSuccess={handleSaved}
+                onCancel={closeSheet}
+              />
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
+
+function toFormValues(pos: PointOfSaleDto) {
+  return {
+    code: String(pos.code),
+    type: pos.type as
+      | "TERMINAL"
+      | "SUCURSAL"
+      | "CONCESIONARIO"
+      | "COMERCIALIZADORA",
+    cuit: pos.cuit,
+    groupId: pos.group ? String(pos.group.id) : "",
+    allianceId: pos.alliance ? String(pos.alliance.id) : undefined,
+    businessName: pos.business_name,
+    businessUnit: pos.business_unit,
+    vehicleKind: pos.vehicle_kind as
+      | "AUTOS"
+      | "MOTOS"
+      | "PESADOS"
+      | "AGRO"
+      | "LIVIANOS"
+      | "PESADOS_AGRO"
+      | "SUCURSAL"
+      | "OTROS",
+    isMkp: pos.is_mkp,
+    isVivere: pos.is_vivere,
+    isKaizen: pos.is_kaizen,
+    contactInformation: {
+      provinceId: pos.contact_information?.province?.id
+        ? String(pos.contact_information.province.id)
+        : "",
+      localityId: pos.contact_information?.locality?.id
+        ? String(pos.contact_information.locality.id)
+        : "",
+      address: pos.contact_information?.address ?? "",
+      phone: pos.contact_information?.phone ?? "",
+      contactName: pos.contact_information?.contact_name ?? "",
+      contactEmail: pos.contact_information?.contact_email ?? "",
+      zipCode: pos.contact_information?.zip_code ?? "",
+      areaCode: pos.contact_information?.area_code ?? "",
+    },
+  };
+}

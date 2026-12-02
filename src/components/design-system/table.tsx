@@ -92,21 +92,34 @@ function TableHead({
       ref={ref}
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-bold whitespace-nowrap text-lupita-blue [&:has([role=checkbox])]:pr-0",
+        // last:pr-6 (not the plain px-2 8px): the last column's own "···"
+        // menu sat right against the card's rounded border with only 8px
+        // to spare, visibly tighter than the first column's 44px (see
+        // TableCell below) -- this matches that same breathing room on
+        // the header side.
+        // first:pl-4: the SAME 8px (px-2) reads tighter here than it does
+        // between two columns -- a straight pipe separator in the middle
+        // doesn't compete with anything, but the card's own rounded-lg
+        // corner visually eats into that left padding right where the
+        // grip icon sits, so the first column needs a bit more to read as
+        // evenly spaced as the rest.
+        "h-10 px-2 text-left align-middle font-bold whitespace-nowrap text-lupita-blue first:pl-4 last:pr-6 [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
     >
-      {/* The pipe sits right after the rendered label (same as
-          lupita-frontend's own header wrapper), not at the cell's own
-          right edge: <table>'s auto layout can stretch a short column
-          (e.g. "DNI") well past its content width to fill 100%, which
-          left a big gap between the text and an edge-anchored divider. */}
+      {/* w-full (not inline-flex shrink-wrap): DraggableTableHead's own
+          trailing spacer carries flex-1, so once this wrapper spans the
+          whole cell, that slack lands on the spacer and pushes the "..."
+          button and the pipe below out to the cell's real right edge,
+          instead of both sitting right after a short label with dead
+          space (e.g. "Estado") between them and the actual column
+          boundary. */}
       <div
         className={cn(
-          "relative inline-flex items-center",
+          "relative flex w-full items-center",
           !isLast &&
-            "pr-3 after:absolute after:right-0 after:top-1/2 after:h-1/2 after:w-px after:-translate-y-1/2 after:bg-lupita-blue-border after:content-['']",
+            "pr-3 after:absolute after:right-0 after:top-1/2 after:h-6 after:w-px after:-translate-y-1/2 after:bg-lupita-blue-border after:content-['']",
         )}
       >
         {children}
@@ -126,7 +139,18 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
         // putting this on TableRow too stacked two translucent layers on
         // pinned cells, reading visibly darker/more saturated than the
         // rest of the row.
-        "p-2 align-middle whitespace-nowrap group-hover:bg-lupita-blue/5 [&:has([role=checkbox])]:pr-0",
+        //
+        // pl-[44px] (not the plain p-2 left side): DraggableTableHead's
+        // drag handle + pin icon push each header's own label 44px in
+        // from the cell's left edge (measured directly), so a cell's
+        // plain p-2 (8px) left it visibly left of the title above it --
+        // this matches that same 44px so body content starts right under
+        // its header's label, not under the drag handle.
+        // last:pr-6: same reasoning as TableHead's -- the last column's
+        // own content (a badge, an action button) otherwise sat only 8px
+        // from the card's right edge, noticeably tighter than the first
+        // column's 44px.
+        "py-2 pr-2 pl-[44px] align-middle whitespace-nowrap group-hover:bg-lupita-blue/5 last:pr-6 [&:has([role=checkbox])]:pr-0 [&:has([role=checkbox])]:pl-2",
         className,
       )}
       {...props}

@@ -6,19 +6,24 @@ import {
   ChevronDown,
   ChevronsLeft,
   LogOut,
+  Moon,
   Search,
   Store,
+  Sun,
   UserCog,
   Users as UsersIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 // Libs
 import BySantander from "@/assets/icons/bySantander.svg";
 import CruditaLogo from "@/assets/icons/crudita.svg";
+import { Avatar } from "@/components/design-system/avatar";
+import { Typography } from "@/components/design-system/typography";
 import { signOutAction } from "@/lib/auth/actions";
 import type { SessionUser } from "@/lib/auth/session";
 import { ROUTES } from "@/lib/routes";
@@ -126,6 +131,16 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
   }, []);
   const isRailCollapsed = isDesktop && !isHovering;
 
+  // mounted guard: resolvedTheme is undefined on the server (next-themes
+  // reads localStorage client-side only), so rendering off it before mount
+  // would render one icon in SSR markup and possibly flip to the other on
+  // hydration -- show the light-mode icon (the app's own default) until
+  // mount, then the real one.
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const isDark = mounted && resolvedTheme === "dark";
+
   const handleSignOut = () => {
     void signOutAction();
   };
@@ -175,48 +190,48 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
           being clipped by it (the bug the "C" badge fix didn't catch). */}
       <div className="flex h-full w-full flex-col overflow-hidden">
         <div className="flex h-full w-72 flex-col">
-        {/* ── Brand ──
+          {/* ── Brand ──
             crudita.svg is a wordmark (94x31, the word "Crudita" already
             drawn as SVG text), not a square mark — squeezing it into the
             collapsed rail's icon slot distorted it. Collapsed state gets a
             plain square badge instead (same pattern as lupita-frontend's
             "L" badge); the real wordmark + bySantander.svg only render once
             expanded, where there's room for their actual aspect ratio. */}
-        <div className="flex items-center gap-3 px-5 pb-5 pt-6">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-xl font-bold text-primary-foreground shadow-sm">
-            C
-          </span>
-          <div className="min-w-0 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-            <Image src={CruditaLogo} alt="Crudita" className="h-6 w-auto" />
-            <Image
-              src={BySantander}
-              alt="by Santander Consumer"
-              className="mt-1 h-4 w-auto"
-            />
+          <div className="flex items-center gap-3 px-5 pb-5 pt-6">
+            <Avatar size="md" color="primary" className="shadow-sm">
+              C
+            </Avatar>
+            <div className="min-w-0 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+              <Image src={CruditaLogo} alt="Crudita" className="h-6 w-auto" />
+              <Image
+                src={BySantander}
+                alt="by Santander Consumer"
+                className="mt-1 h-4 w-auto"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* ── Search ──
+          {/* ── Search ──
             Hidden (not just its label) until expanded: unlike the nav
             labels, this box has its own border/background, so leaving it
             always-rendered just got clipped mid-box by the rail's
             overflow-hidden — a stray rounded corner poking out instead of
             a clean collapsed icon. lupita-frontend hides the whole search
             box the same way when collapsed. */}
-        <div className="px-3 pb-3 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar menú..."
-              className="w-full rounded-lg border border-lupita-blue-border bg-background py-2 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
-            />
+          <div className="px-3 pb-3 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar menú..."
+                className="w-full rounded-lg border border-lupita-blue-border bg-background py-2 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* ── Nav sections ──
+          {/* ── Nav sections ──
             The divider between sections stays visible even collapsed (same
             as lupita-frontend) — it's what tells you there ARE separate
             groups before you ever hover to read their names.
@@ -226,74 +241,74 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
             against the wrong width (288px, not the visible 80px) and they
             landed outside the clipped area — invisible. 18px padding each
             side is what actually centers a 44px (w-11) box in 80px. */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 lg:px-[18px] lg:group-hover/sidebar:px-3">
-          {visibleSections.map((section, index) => {
-            const open = query
-              ? true
-              : isRailCollapsed || !collapsedSections[section.title];
-            return (
-              <div
-                key={section.title}
-                className={cn(
-                  index > 0 && "mt-3 border-t border-sidebar-border pt-3",
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleSection(section.title)}
+          <nav className="flex-1 space-y-1 overflow-y-auto px-3 lg:px-[18px] lg:group-hover/sidebar:px-3">
+            {visibleSections.map((section, index) => {
+              const open = query
+                ? true
+                : isRailCollapsed || !collapsedSections[section.title];
+              return (
+                <div
+                  key={section.title}
                   className={cn(
-                    "flex items-center justify-between rounded-lg py-1.5 text-xs font-bold uppercase tracking-wide text-lupita-blue transition-all hover:bg-lupita-blue/10",
-                    "w-full px-3",
-                    "lg:w-11 lg:px-0",
-                    "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:px-3",
+                    index > 0 && "mt-3 border-t border-sidebar-border pt-3",
                   )}
                 >
-                  <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-                    {section.title}
-                  </span>
-                  <ChevronDown
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(section.title)}
                     className={cn(
-                      "size-4 shrink-0 opacity-0 transition-[opacity,transform] duration-200 lg:group-hover/sidebar:opacity-100",
-                      !open && "-rotate-90",
+                      "flex items-center justify-between rounded-lg py-1.5 text-xs font-bold uppercase tracking-wide text-lupita-blue transition-all hover:bg-lupita-blue/10",
+                      "w-full px-3",
+                      "lg:w-11 lg:px-0",
+                      "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:px-3",
                     )}
-                  />
-                </button>
-                <AnimatePresence initial={false}>
-                  {open && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="overflow-hidden"
-                    >
-                  <div className="mt-1 space-y-1">
-                    {section.items.map((item, itemIndex) => {
-                      const hasChildren = Boolean(item.children?.length);
-                      const active = pathname.startsWith(item.href);
-                      const itemOpen = !collapsedItems[item.href];
-                      const Icon = item.icon;
-                      const rowClassName = cn(
-                        // The label span below keeps its layout width
-                        // even at opacity-0, so without fixing the
-                        // row's OWN width too, the active pill stayed
-                        // wider than the rail and got hard-clipped by
-                        // its parent's overflow-hidden — a square edge
-                        // instead of the pill's own rounded corner.
-                        // Same w-11-collapsed / w-full-expanded dance
-                        // lupita-frontend uses for this exact reason.
-                        "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-all",
-                        "w-full justify-start px-3",
-                        "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
-                        "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
-                        active
-                          ? "bg-primary text-primary-foreground"
-                          : "text-sidebar-foreground hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
-                      );
-                      const rowContent = (
-                        <>
-                          <Icon className="size-5 shrink-0" />
-                          {/* w-0 collapsed, not just opacity-0: this span's
+                  >
+                    <span className="truncate opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+                      {section.title}
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        "size-4 shrink-0 opacity-0 transition-[opacity,transform] duration-200 lg:group-hover/sidebar:opacity-100",
+                        !open && "-rotate-90",
+                      )}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-1 space-y-1">
+                          {section.items.map((item, itemIndex) => {
+                            const hasChildren = Boolean(item.children?.length);
+                            const active = pathname.startsWith(item.href);
+                            const itemOpen = !collapsedItems[item.href];
+                            const Icon = item.icon;
+                            const rowClassName = cn(
+                              // The label span below keeps its layout width
+                              // even at opacity-0, so without fixing the
+                              // row's OWN width too, the active pill stayed
+                              // wider than the rail and got hard-clipped by
+                              // its parent's overflow-hidden — a square edge
+                              // instead of the pill's own rounded corner.
+                              // Same w-11-collapsed / w-full-expanded dance
+                              // lupita-frontend uses for this exact reason.
+                              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-all",
+                              "w-full justify-start px-3",
+                              "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
+                              "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
+                              active
+                                ? "bg-primary text-primary-foreground"
+                                : "text-sidebar-foreground hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
+                            );
+                            const rowContent = (
+                              <>
+                                <Icon className="size-5 shrink-0" />
+                                {/* w-0 collapsed, not just opacity-0: this span's
                               text still occupies layout width at
                               opacity-0, so justify-center was centering the
                               icon+ghost-label PAIR, not the icon alone —
@@ -301,178 +316,219 @@ export function Sidebar({ user }: { user: SessionUser | null }) {
                               pill. Collapsing the width to 0 too means
                               there's nothing beside the icon to center
                               against while collapsed. */}
-                          <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
-                            {item.label}
-                          </span>
-                          {hasChildren && (
-                            // ml-auto only once expanded: margin:auto wins
-                            // over justify-center even at width-0, so
-                            // applying it unconditionally ate all the free
-                            // space in the collapsed 44px box and shoved
-                            // the icon+label group against the left edge
-                            // instead of leaving it centered.
-                            <ChevronDown
-                              className={cn(
-                                "h-4 w-0 shrink-0 overflow-hidden opacity-0 transition-[opacity,transform,width] duration-200 lg:group-hover/sidebar:ml-auto lg:group-hover/sidebar:w-4 lg:group-hover/sidebar:opacity-100",
-                                !itemOpen && "-rotate-90",
-                              )}
-                            />
-                          )}
-                        </>
-                      );
-                      return (
-                        <motion.div
-                          key={item.href}
-                          initial={{ x: -20, opacity: 0 }}
-                          animate={{ x: 0, opacity: 1 }}
-                          exit={{ x: -20, opacity: 0 }}
-                          transition={{
-                            delay: itemIndex * 0.05,
-                            type: "spring",
-                            stiffness: 300,
-                          }}
-                        >
-                        {hasChildren ? (
-                          // Oficiales/Puntos de Venta already have an
-                          // "Inicio" child pointing at this same href, so
-                          // once there are children this row stops
-                          // navigating and becomes a pure expand/collapse
-                          // toggle — same role as the section header button
-                          // above it, and it sidesteps nesting a <button>
-                          // (the chevron) inside an <a>.
-                          <button
-                            type="button"
-                            onClick={() => toggleItem(item.href)}
-                            className={rowClassName}
-                          >
-                            {rowContent}
-                          </button>
-                        ) : (
-                          <Link href={item.href} className={rowClassName}>
-                            {rowContent}
-                          </Link>
-                        )}
-                        {hasChildren && (
-                          // Pure text, no icon to keep centered while
-                          // collapsed — a plain opacity fade is enough
-                          // here, unlike the icon links above. This outer
-                          // div's opacity is CSS-only (rail collapsed vs.
-                          // expanded) — kept separate from the open/close
-                          // animation below so framer-motion's own inline
-                          // opacity style (set on the inner motion.div)
-                          // doesn't fight with it and win via specificity.
-                          <div className="opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-                            <AnimatePresence initial={false}>
-                              {itemOpen && (
-                                <motion.div
-                                  initial={{ opacity: 0, height: 0 }}
-                                  animate={{ opacity: 1, height: "auto" }}
-                                  exit={{ opacity: 0, height: 0 }}
-                                  transition={{ duration: 0.3 }}
-                                  className="overflow-hidden"
-                                >
-                                  <div className="mt-1 space-y-1">
-                                    {item.children?.map((child, childIndex) => {
-                                      const childActive =
-                                        pathname === child.href ||
-                                        Boolean(
-                                          child.matchDetail?.test(pathname),
-                                        );
-                                      return (
+                                <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
+                                  {item.label}
+                                </span>
+                                {hasChildren && (
+                                  // ml-auto only once expanded: margin:auto wins
+                                  // over justify-center even at width-0, so
+                                  // applying it unconditionally ate all the free
+                                  // space in the collapsed 44px box and shoved
+                                  // the icon+label group against the left edge
+                                  // instead of leaving it centered.
+                                  <ChevronDown
+                                    className={cn(
+                                      "h-4 w-0 shrink-0 overflow-hidden opacity-0 transition-[opacity,transform,width] duration-200 lg:group-hover/sidebar:ml-auto lg:group-hover/sidebar:w-4 lg:group-hover/sidebar:opacity-100",
+                                      !itemOpen && "-rotate-90",
+                                    )}
+                                  />
+                                )}
+                              </>
+                            );
+                            return (
+                              <motion.div
+                                key={item.href}
+                                initial={{ x: -20, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
+                                exit={{ x: -20, opacity: 0 }}
+                                transition={{
+                                  delay: itemIndex * 0.05,
+                                  type: "spring",
+                                  stiffness: 300,
+                                }}
+                              >
+                                {hasChildren ? (
+                                  // Oficiales/Puntos de Venta already have an
+                                  // "Inicio" child pointing at this same href, so
+                                  // once there are children this row stops
+                                  // navigating and becomes a pure expand/collapse
+                                  // toggle — same role as the section header button
+                                  // above it, and it sidesteps nesting a <button>
+                                  // (the chevron) inside an <a>.
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleItem(item.href)}
+                                    className={rowClassName}
+                                  >
+                                    {rowContent}
+                                  </button>
+                                ) : (
+                                  <Link
+                                    href={item.href}
+                                    className={rowClassName}
+                                  >
+                                    {rowContent}
+                                  </Link>
+                                )}
+                                {hasChildren && (
+                                  // Pure text, no icon to keep centered while
+                                  // collapsed — a plain opacity fade is enough
+                                  // here, unlike the icon links above. This outer
+                                  // div's opacity is CSS-only (rail collapsed vs.
+                                  // expanded) — kept separate from the open/close
+                                  // animation below so framer-motion's own inline
+                                  // opacity style (set on the inner motion.div)
+                                  // doesn't fight with it and win via specificity.
+                                  <div className="opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+                                    <AnimatePresence initial={false}>
+                                      {itemOpen && (
                                         <motion.div
-                                          key={child.href}
-                                          initial={{ x: -20, opacity: 0 }}
-                                          animate={{ x: 0, opacity: 1 }}
-                                          exit={{ x: -20, opacity: 0 }}
-                                          transition={{
-                                            delay: childIndex * 0.05,
-                                            type: "spring",
-                                            stiffness: 300,
+                                          initial={{ opacity: 0, height: 0 }}
+                                          animate={{
+                                            opacity: 1,
+                                            height: "auto",
                                           }}
+                                          exit={{ opacity: 0, height: 0 }}
+                                          transition={{ duration: 0.3 }}
+                                          className="overflow-hidden"
                                         >
-                                          <Link
-                                            href={child.href}
-                                            className={cn(
-                                              // No hover:translate-x-1 here
-                                              // (unlike the icon rows above):
-                                              // this pill's right edge sits
-                                              // right at its overflow-hidden
-                                              // ancestor's boundary, so a 4px
-                                              // nudge pushed its border past
-                                              // it — clipping the rounded
-                                              // corner into a visible "cut".
-                                              "ml-8 block truncate rounded-lg border px-3 py-2 text-sm transition-all",
-                                              childActive
-                                                ? "border-lupita-blue-border bg-background font-bold text-lupita-blue"
-                                                : "border-transparent text-muted-foreground hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
+                                          <div className="mt-1 space-y-1">
+                                            {item.children?.map(
+                                              (child, childIndex) => {
+                                                const childActive =
+                                                  pathname === child.href ||
+                                                  Boolean(
+                                                    child.matchDetail?.test(
+                                                      pathname,
+                                                    ),
+                                                  );
+                                                return (
+                                                  <motion.div
+                                                    key={child.href}
+                                                    initial={{
+                                                      x: -20,
+                                                      opacity: 0,
+                                                    }}
+                                                    animate={{
+                                                      x: 0,
+                                                      opacity: 1,
+                                                    }}
+                                                    exit={{
+                                                      x: -20,
+                                                      opacity: 0,
+                                                    }}
+                                                    transition={{
+                                                      delay: childIndex * 0.05,
+                                                      type: "spring",
+                                                      stiffness: 300,
+                                                    }}
+                                                  >
+                                                    <Link
+                                                      href={child.href}
+                                                      className={cn(
+                                                        // No hover:translate-x-1 here
+                                                        // (unlike the icon rows above):
+                                                        // this pill's right edge sits
+                                                        // right at its overflow-hidden
+                                                        // ancestor's boundary, so a 4px
+                                                        // nudge pushed its border past
+                                                        // it — clipping the rounded
+                                                        // corner into a visible "cut".
+                                                        "ml-8 block truncate rounded-lg border px-3 py-2 text-sm transition-all",
+                                                        childActive
+                                                          ? "border-lupita-blue-border bg-background font-bold text-lupita-blue"
+                                                          : "border-transparent text-muted-foreground hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
+                                                      )}
+                                                    >
+                                                      {child.label}
+                                                    </Link>
+                                                  </motion.div>
+                                                );
+                                              },
                                             )}
-                                          >
-                                            {child.label}
-                                          </Link>
+                                          </div>
                                         </motion.div>
-                                      );
-                                    })}
+                                      )}
+                                    </AnimatePresence>
                                   </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        )}
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </nav>
+                                )}
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </nav>
 
-        {/* ── User + sign out ── */}
-        <div className="border-t border-sidebar-border px-3 py-4 lg:px-[18px] lg:group-hover/sidebar:px-3">
-          {user && (
-            // No horizontal padding of its own — relies on the wrapper
-            // above, which now has the same collapsed/expanded padding
-            // dance as nav. A second px-3 here used to stack on top of it,
-            // squeezing the avatar into less room than the wrapper's own
-            // padding math assumed.
-            <div className="mb-2 flex items-center gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sm font-semibold text-sidebar-accent-foreground">
-                {user.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .slice(0, 2)
-                  .join("")
-                  .toUpperCase()}
+          {/* ── User + sign out ── */}
+          <div className="border-t border-sidebar-border px-3 py-4 lg:px-[18px] lg:group-hover/sidebar:px-3">
+            {user && (
+              // No horizontal padding of its own — relies on the wrapper
+              // above, which now has the same collapsed/expanded padding
+              // dance as nav. A second px-3 here used to stack on top of it,
+              // squeezing the avatar into less room than the wrapper's own
+              // padding math assumed.
+              <div className="mb-2 flex items-center gap-3">
+                <Avatar size="sm" shape="circle" color="muted">
+                  {user.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase()}
+                </Avatar>
+                <div className="min-w-0 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
+                  <Typography
+                    variant="body1"
+                    className="truncate font-semibold text-sidebar-foreground"
+                  >
+                    {user.name}
+                  </Typography>
+                  <Typography variant="caption" className="truncate">
+                    {user.email}
+                  </Typography>
+                </div>
               </div>
-              <div className="min-w-0 opacity-0 transition-opacity duration-200 lg:group-hover/sidebar:opacity-100">
-                <p className="truncate text-sm font-semibold text-sidebar-foreground">
-                  {user.name}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {user.email}
-                </p>
-              </div>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className={cn(
-              "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
-              "w-full justify-start px-3",
-              "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
-              "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
             )}
-          >
-            <LogOut className="size-5 shrink-0" />
-            <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
-              Cerrar sesión
-            </span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setTheme(isDark ? "light" : "dark")}
+              className={cn(
+                "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
+                "w-full justify-start px-3",
+                "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
+                "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
+              )}
+            >
+              {isDark ? (
+                <Sun className="size-5 shrink-0" />
+              ) : (
+                <Moon className="size-5 shrink-0" />
+              )}
+              <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
+                {isDark ? "Modo claro" : "Modo oscuro"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className={cn(
+                "flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium text-sidebar-foreground transition-all hover:bg-lupita-blue/10 hover:text-sidebar-foreground",
+                "w-full justify-start px-3",
+                "lg:w-11 lg:justify-center lg:gap-0 lg:px-0",
+                "lg:group-hover/sidebar:w-full lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:gap-3 lg:group-hover/sidebar:px-3 lg:group-hover/sidebar:hover:translate-x-1",
+              )}
+            >
+              <LogOut className="size-5 shrink-0" />
+              <span className="w-0 overflow-hidden truncate whitespace-nowrap opacity-0 transition-[opacity,width] duration-200 lg:group-hover/sidebar:w-auto lg:group-hover/sidebar:opacity-100">
+                Cerrar sesión
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </aside>

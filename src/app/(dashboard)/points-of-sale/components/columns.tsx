@@ -4,7 +4,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   MoreHorizontal,
-  Pencil,
   ToggleLeft,
   Trash2,
   Upload,
@@ -14,22 +13,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-
-// Components
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { SortableHeader } from "@/components/ui/data-table/sortable-header";
+import { Badge } from "@/components/design-system/badge";
+import { Button } from "@/components/design-system/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/design-system/dropdown-menu";
+// Components
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ROUTES } from "@/lib/routes";
 // Types
 import type { DocumentDto, PointOfSaleDto } from "@/lib/types";
+import { cn } from "@/lib/utils";
 // Actions
 import {
   deleteDocumentAction,
@@ -129,12 +127,6 @@ export function PointOfSaleActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            onClick={() => router.push(`/points-of-sale/${pos.id}/edit`)}
-          >
-            <Pencil className="mr-2 size-3.5" />
-            Editar
-          </DropdownMenuItem>
-          <DropdownMenuItem
             onClick={() =>
               router.push(ROUTES.POINT_OF_SALE_ASSIGN_OFFICER(pos.id))
             }
@@ -158,7 +150,9 @@ export function PointOfSaleActions({
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setShowConfirm(true)}>
-            <ToggleLeft className="mr-2 size-3.5" />
+            <ToggleLeft
+              className={cn("mr-2 size-3.5", pos.active && "text-emerald-600")}
+            />
             {pos.active ? "Inhabilitar" : "Habilitar"}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -214,28 +208,23 @@ export function getPointOfSaleColumns(
   return [
     {
       accessorKey: "code",
-      header: ({ column }) => <SortableHeader column={column} label="Código" />,
       meta: { label: "Código" },
     },
     {
       accessorKey: "type",
-      header: ({ column }) => <SortableHeader column={column} label="Tipo" />,
       meta: { label: "Tipo" },
     },
     {
       accessorKey: "cuit",
-      header: "CUIT",
       meta: { label: "CUIT" },
+      enableSorting: false,
     },
     {
       accessorKey: "business_name",
-      header: ({ column }) => (
-        <SortableHeader column={column} label="Razón Social" />
-      ),
       meta: { label: "Razón Social" },
       cell: ({ row }) => (
         <Link
-          className="font-medium text-blue-600 hover:underline"
+          className="font-medium text-lupita-blue hover:underline"
           href={ROUTES.POINT_OF_SALE_DETAIL(row.original.id)}
         >
           {row.original.business_name}
@@ -244,31 +233,31 @@ export function getPointOfSaleColumns(
     },
     {
       id: "group",
-      header: "Grupo",
       meta: { label: "Grupo" },
+      enableSorting: false,
       cell: ({ row }) =>
         row.original.group?.description ?? row.original.group?.code ?? "—",
     },
     {
       id: "province",
-      header: "Provincia",
       meta: { label: "Provincia" },
+      enableSorting: false,
       cell: ({ row }) =>
         row.original.contact_information?.province?.name ?? "—",
     },
     {
       accessorKey: "vehicle_kind",
-      header: "Tipo Vehículo",
       meta: { label: "Tipo Vehículo" },
+      enableSorting: false,
     },
     {
       id: "active",
-      header: "Estado",
       meta: { label: "Estado" },
+      enableSorting: false,
       cell: ({ row }) => {
         const active = row.original.active;
         return (
-          <Badge variant={active ? "success" : "secondary"}>
+          <Badge variant={active ? "success" : "neutral"} className="min-w-20">
             {active ? "Activo" : "Inactivo"}
           </Badge>
         );
@@ -276,8 +265,9 @@ export function getPointOfSaleColumns(
     },
     {
       id: "actions",
-      header: "Acciones",
+      meta: { label: "Acciones" },
       enableHiding: false,
+      enableSorting: false,
       cell: ({ row }) => (
         <PointOfSaleActions
           pos={row.original}

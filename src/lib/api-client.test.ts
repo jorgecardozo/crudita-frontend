@@ -341,7 +341,8 @@ describe("apiClient — request construction", () => {
         status: 200,
         headers: {
           "content-type": "application/json",
-          "x-amzn-requestid": "req-same-123",},
+          "x-amzn-requestid": "req-same-123",
+        },
       });
     fetchMock
       .mockResolvedValueOnce(buildResponse())

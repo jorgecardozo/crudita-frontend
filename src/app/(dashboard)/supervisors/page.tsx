@@ -1,10 +1,8 @@
 import { Suspense } from "react";
-import { ApiErrorBanner } from "@/components/shared/api-error-banner";
-import { FilterPanel } from "@/components/shared/filter-panel";
+import { Typography } from "@/components/design-system/typography";
 import { STATUS_FILTER_VALUES } from "@/lib/status-filter.constants";
 import { getSupervisorsAction } from "./actions";
-import { SUPERVISOR_FILTERS } from "./components/supervisor-filters";
-import { SupervisorsTable } from "./components/supervisors-table";
+import { SupervisorsPanel } from "./components/supervisors-panel";
 
 export default async function SupervisorsPage({
   searchParams,
@@ -25,22 +23,23 @@ export default async function SupervisorsPage({
   const data = result.success ? result.data : [];
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-1 flex-col gap-4">
       <Suspense
         fallback={
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Supervisores</h1>
+            <Typography variant="h1">Supervisores</Typography>
           </div>
         }
       >
-        <FilterPanel filters={SUPERVISOR_FILTERS}>
-          <h1 className="text-2xl font-bold">Supervisores</h1>
-        </FilterPanel>
+        <SupervisorsPanel
+          data={data}
+          error={
+            result.success
+              ? undefined
+              : { message: result.error, errorType: result.errorType }
+          }
+        />
       </Suspense>
-      {!result.success && (
-        <ApiErrorBanner message={result.error} errorType={result.errorType} />
-      )}
-      <SupervisorsTable data={data} />
     </section>
   );
 }

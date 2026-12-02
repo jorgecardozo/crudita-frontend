@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DataTable } from "@/components/ui/data-table/data-table";
+import { DataTable } from "@/components/design-system/data-table/data-table";
 import type { SupervisorRow } from "@/lib/types";
 import { supervisorColumns } from "./columns";
 

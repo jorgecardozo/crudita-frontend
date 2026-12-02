@@ -2,7 +2,8 @@
 
 import { Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/design-system/button";
+import { Typography } from "@/components/design-system/typography";
 import type { DocumentDto } from "@/lib/types";
 
 /** Best-effort display name for a document — the last path segment of file_path. */
@@ -10,7 +11,7 @@ export function documentFileName(doc: DocumentDto): string {
   return doc.file_path.split("/").pop() || doc.file_path;
 }
 
-/** What the parent form needs to persist on "Guardar Cambios". */
+/** What the parent form needs to persist on "Guardar". */
 export interface PendingDocumentChanges {
   /** Ids of existing documents to DELETE. */
   deleteIds: number[];
@@ -94,12 +95,14 @@ export function PosDocumentsSection({
 
   return (
     <div>
-      <h2 className="mb-3 text-lg font-semibold">Documentos</h2>
+      <Typography variant="h3" className="mb-3">
+        Documentos
+      </Typography>
       <div className="space-y-2">
         {totalCount === 0 && (
-          <p className="text-sm text-muted-foreground">
+          <Typography variant="subtitle2">
             No hay documentos cargados.
-          </p>
+          </Typography>
         )}
         {documents.map((doc) => (
           <div
@@ -107,16 +110,16 @@ export function PosDocumentsSection({
             className="flex items-center justify-between rounded-md border border-input px-3 py-2"
           >
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">
+              <Typography variant="body1" className="truncate font-medium">
                 {documentFileName(doc)}
-              </p>
-              <p className="text-xs text-muted-foreground">
+              </Typography>
+              <Typography variant="caption">
                 {fileTypeLabel(documentFileName(doc))}
                 {" · "}
                 Cargado el{" "}
                 {new Date(doc.created_at).toLocaleDateString("es-AR")}
                 {doc.created_by ? ` por ${doc.created_by}` : ""}
-              </p>
+              </Typography>
             </div>
             <Button
               type="button"
@@ -124,6 +127,7 @@ export function PosDocumentsSection({
               size="icon-sm"
               onClick={() => removeDocument(doc)}
               aria-label={`Eliminar ${documentFileName(doc)}`}
+              className="text-lupita-blue hover:text-destructive"
             >
               <Trash2 className="size-4" />
             </Button>
@@ -135,14 +139,16 @@ export function PosDocumentsSection({
             className="flex items-center justify-between rounded-md border border-dashed border-input px-3 py-2"
           >
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{p.file.name}</p>
-              <p className="text-xs text-muted-foreground">
+              <Typography variant="body1" className="truncate font-medium">
+                {p.file.name}
+              </Typography>
+              <Typography variant="caption">
                 {fileTypeLabel(p.file.name)}
                 {" · "}
                 {formatFileSize(p.file.size)}
                 {" · "}
                 Pendiente — se sube al guardar
-              </p>
+              </Typography>
             </div>
             <Button
               type="button"
@@ -150,6 +156,7 @@ export function PosDocumentsSection({
               size="icon-sm"
               onClick={() => removePendingFile(p.key)}
               aria-label={`Quitar ${p.file.name}`}
+              className="text-lupita-blue hover:text-destructive"
             >
               <Trash2 className="size-4" />
             </Button>
@@ -171,7 +178,7 @@ export function PosDocumentsSection({
           />
           <Button
             type="button"
-            variant="outline"
+            variant="blue-outline"
             className="mt-3"
             onClick={() => fileInputRef.current?.click()}
           >

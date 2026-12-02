@@ -3,14 +3,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DataTable } from "@/components/ui/data-table/data-table";
+import { DataTable } from "@/components/design-system/data-table/data-table";
 import type { OfficerRow } from "@/lib/types";
-import { officerColumns } from "./columns";
-
-const push = vi.fn();
+import { getOfficerColumns } from "./columns";
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push: vi.fn() }),
   usePathname: () => "/officers",
   useSearchParams: () => new URLSearchParams(""),
 }));
@@ -31,8 +29,6 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("sonner", () => ({ toast: { info: vi.fn() } }));
-
 const officer: OfficerRow = {
   id: "29803026",
   cuitl: "20298030260",
@@ -43,40 +39,53 @@ const officer: OfficerRow = {
   enabled: true,
   supervisorName: "Cardozo, Jorge",
   effectiveDate: "2024-01-09",
+  currentSupervisorId: "30111222",
 };
 
 afterEach(cleanup);
 
-describe("officerColumns", () => {
+describe("getOfficerColumns", () => {
   it("shows DNI, Cuitl and concatenated full name linking to the detail", () => {
-    render(<DataTable columns={officerColumns} data={[officer]} />);
+    render(<DataTable columns={getOfficerColumns(vi.fn())} data={[officer]} />);
 
     expect(screen.getByText("29803026")).toBeTruthy();
     expect(screen.getByText("20298030260")).toBeTruthy();
 
     const link = screen.getByRole("link", { name: "Acosta, Lucio" });
     expect(link.getAttribute("href")).toBe("/officers/29803026");
-    expect(link.className).toContain("text-blue-600");
+    expect(link.className).toContain("text-lupita-blue");
   });
 
-  it('shows "Cambiar Supervisor" in the actions menu when a supervisor is assigned', async () => {
-    render(<DataTable columns={officerColumns} data={[officer]} />);
-
-    await userEvent.click(screen.getByRole("button", { name: /acciones/i }));
-
-    expect(await screen.findByText("Cambiar Supervisor")).toBeTruthy();
-  });
-
-  it('shows "Asignar Supervisor" in the actions menu when no supervisor is assigned', async () => {
+  it("calls onSupervisorClick with the row when the supervisor name is clicked", async () => {
+    const onSupervisorClick = vi.fn();
     render(
       <DataTable
-        columns={officerColumns}
-        data={[{ ...officer, supervisorName: "" }]}
+        columns={getOfficerColumns(onSupervisorClick)}
+        data={[officer]}
       />,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: /acciones/i }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Cardozo, Jorge" }),
+    );
 
-    expect(await screen.findByText("Asignar Supervisor")).toBeTruthy();
+    expect(onSupervisorClick).toHaveBeenCalledWith(officer);
+  });
+
+  it('shows "Asignar supervisor" when no supervisor is assigned', () => {
+    const noSupervisor = { ...officer, supervisorName: "—" };
+    render(
+      <DataTable columns={getOfficerColumns(vi.fn())} data={[noSupervisor]} />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Asignar supervisor" }),
+    ).toBeTruthy();
+  });
+
+  it("does not render an Acciones column", () => {
+    render(<DataTable columns={getOfficerColumns(vi.fn())} data={[officer]} />);
+
+    expect(screen.queryByText("Acciones")).toBeNull();
   });
 });

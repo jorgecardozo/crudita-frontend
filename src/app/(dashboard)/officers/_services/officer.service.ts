@@ -102,6 +102,7 @@ export async function getOfficersWithSupervisor(
     officers.map(async (off) => {
       let supervisorName = "—";
       let effectiveDate: string | null = null;
+      let currentSupervisorId: string | null = null;
       try {
         const assignments = await fetchOfficerSupervisors(off.id);
         // Find the current (active) assignment — no end_date
@@ -109,6 +110,7 @@ export async function getOfficersWithSupervisor(
         const supervisor = current?.related_user ?? current?.user;
         if (current) {
           effectiveDate = current.start_date;
+          currentSupervisorId = current.related_user?.id ?? null;
         }
         if (supervisor) {
           supervisorName = `${supervisor.last_name}, ${supervisor.first_name}`;
@@ -127,6 +129,7 @@ export async function getOfficersWithSupervisor(
         enabled: isUserEnabled(off.user_app_enabled),
         supervisorName,
         effectiveDate,
+        currentSupervisorId,
       } satisfies OfficerRow;
     }),
   );

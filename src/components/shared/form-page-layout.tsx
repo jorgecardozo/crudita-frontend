@@ -2,7 +2,8 @@
 
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/design-system/button";
+import { Typography } from "@/components/design-system/typography";
 import { cn } from "@/lib/utils";
 
 interface FormPageLayoutProps {
@@ -44,9 +45,9 @@ export function FormPageLayout({
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">{title}</h1>
+          <Typography variant="h1">{title}</Typography>
           {description && (
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <Typography variant="subtitle2">{description}</Typography>
           )}
         </div>
       </div>

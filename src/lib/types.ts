@@ -284,6 +284,8 @@ export interface OfficerRow {
   supervisorName: string;
   /** Start date of the current supervisor assignment */
   effectiveDate: string | null;
+  /** id of the current supervisor assignment's related_user, for preselecting the reassign-supervisor combobox */
+  currentSupervisorId: string | null;
 }
 
 /** Point of Sale flattened for table display. */
