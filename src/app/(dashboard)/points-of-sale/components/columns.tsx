@@ -245,7 +245,7 @@ export function getPointOfSaleColumns(
         return (
           <button
             type="button"
-            className="font-medium text-lupita-blue hover:underline"
+            className="cursor-pointer font-medium text-lupita-blue hover:underline"
             onClick={(e) => {
               e.stopPropagation();
               onAssignOfficerClick(row.original);
