@@ -3,25 +3,30 @@ import { Typography } from "@/components/design-system/typography";
 import { cn } from "@/lib/utils";
 
 /**
- * The "corporate 3D glass" background every header card uses: a soft
- * celeste gradient with two translucent rotated glass panels tucked behind
- * the content (the before:/after: pseudo-elements). Shared between
- * PageHeader (list pages) and the identity card on the officer/POS detail
- * pages -- both are "the header card at the top of a screen", just with
- * different content inside.
+ * Every header card's background: a soft celeste gradient with the
+ * Santander flame watermarked behind the content (the before: pseudo-
+ * element) instead of the "corporate 3D glass" panels this used to have.
+ * public/images/santander-flame-watermark.png is the official flame mark
+ * (https://www.santander.com.ar/api/images/logo_santander_share_bb0fc78bf9.png),
+ * recolored to lupita-blue with the white background turned fully
+ * transparent (every pixel's alpha set from its own whiteness, red ->
+ * opaque, white -> transparent) so it tints cleanly over this card's own
+ * gradient instead of sitting on a white patch. Shared
+ * between PageHeader (list pages) and the identity card on the officer/POS
+ * detail pages -- both are "the header card at the top of a screen", just
+ * with different content inside.
  *
- * Light-mode-specific hex (the glass look only reads right against pale
+ * Light-mode-specific hex (the watermark only reads right against pale
  * celeste, not against a dark background) -- dark mode falls back to a
- * plain lupita-blue gradient, and the glass panels hide entirely rather
+ * plain lupita-blue gradient, and the watermark hides entirely rather
  * than render wrong colors.
  */
 export const glassCardClassName = cn(
   "relative isolate overflow-hidden rounded-[18px] border border-[#D4EAF2]",
   "bg-[radial-gradient(ellipse_at_78%_0%,rgba(255,255,255,.97),transparent_48%),linear-gradient(112deg,#E2F3F9_0%,#EFF9FC_52%,#FBFDFE_100%)]",
   "shadow-[0_12px_24px_rgba(56,122,152,.10),0_3px_6px_rgba(56,122,152,.06),inset_0_2px_0_rgba(255,255,255,.98),inset_0_-3px_5px_rgba(112,174,199,.08)]",
-  "before:absolute before:top-[-45px] before:right-[75px] before:-z-10 before:h-[155px] before:w-[235px] before:-rotate-[13deg] before:rounded-[25px] before:border before:border-white/95 before:bg-gradient-to-br before:from-white/90 before:to-[rgba(201,234,245,.46)] before:opacity-70 before:shadow-[inset_0_2px_4px_#fff,0_15px_28px_rgba(51,123,154,.18)] before:content-['']",
-  "after:absolute after:bottom-[-67px] after:right-[220px] after:-z-10 after:h-[130px] after:w-[190px] after:-rotate-[13deg] after:rounded-[25px] after:border after:border-white/95 after:bg-gradient-to-br after:from-white/90 after:to-[rgba(201,234,245,.46)] after:opacity-70 after:shadow-[inset_0_2px_4px_#fff,0_15px_28px_rgba(51,123,154,.18)] after:content-['']",
-  "dark:border-border dark:bg-gradient-to-r dark:from-lupita-blue/5 dark:via-card dark:to-card dark:shadow-none dark:before:hidden dark:after:hidden",
+  "before:absolute before:-top-[15%] before:right-[8%] before:-z-10 before:h-[130%] before:w-[42%] before:bg-[url('/images/santander-flame-watermark.png')] before:bg-contain before:bg-right before:bg-no-repeat before:opacity-[0.16] before:content-['']",
+  "dark:border-border dark:bg-gradient-to-r dark:from-lupita-blue/5 dark:via-card dark:to-card dark:shadow-none dark:before:hidden",
 );
 
 export function PageHeader({
