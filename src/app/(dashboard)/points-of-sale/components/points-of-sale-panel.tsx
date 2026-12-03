@@ -17,6 +17,11 @@ import {
   SheetTitle,
 } from "@/components/design-system/sheet";
 import { Switch } from "@/components/design-system/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/design-system/tooltip";
 import { ApiErrorBanner } from "@/components/shared/api-error-banner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FilterPanel } from "@/components/shared/filter-panel";
@@ -244,7 +249,7 @@ export function PointsOfSalePanel({
               </SheetTitle>
               {(sheetState?.mode === "edit" ||
                 sheetState?.mode === "assign-officer") && (
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="flex flex-1 items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5">
                     <Badge variant="blue">{sheetState.pos.business_name}</Badge>
                     <Badge variant="outline">
@@ -260,17 +265,26 @@ export function PointsOfSalePanel({
                     )}
                   </div>
                   {sheetState.mode === "edit" && (
-                    <Switch
-                      checked={sheetState.pos.active}
-                      disabled={isTogglingStatus}
-                      onCheckedChange={() => setShowToggleConfirm(true)}
-                      className="data-[state=checked]:bg-emerald-600"
-                      aria-label={
-                        sheetState.pos.active
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Switch
+                          checked={sheetState.pos.active}
+                          disabled={isTogglingStatus}
+                          onCheckedChange={() => setShowToggleConfirm(true)}
+                          className="data-[state=checked]:bg-emerald-600"
+                          aria-label={
+                            sheetState.pos.active
+                              ? "Inhabilitar punto de venta"
+                              : "Habilitar punto de venta"
+                          }
+                        />
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom">
+                        {sheetState.pos.active
                           ? "Inhabilitar punto de venta"
-                          : "Habilitar punto de venta"
-                      }
-                    />
+                          : "Habilitar punto de venta"}
+                      </TooltipContent>
+                    </Tooltip>
                   )}
                 </div>
               )}
