@@ -266,18 +266,28 @@ export function PointsOfSalePanel({
                   </div>
                   {sheetState.mode === "edit" && (
                     <Tooltip>
+                      {/* asChild directly on the Switch would make
+                          TooltipTrigger's own data-state (open/closed)
+                          overwrite Switch's data-state (checked/
+                          unchecked) on that SAME button -- both compose
+                          via Slot onto one element, and Tooltip's copy
+                          wins, so data-[state=checked]:bg-emerald-600
+                          silently stopped matching. Wrapping in a plain
+                          span gives Tooltip its own element to stamp. */}
                       <TooltipTrigger asChild>
-                        <Switch
-                          checked={sheetState.pos.active}
-                          disabled={isTogglingStatus}
-                          onCheckedChange={() => setShowToggleConfirm(true)}
-                          className="data-[state=checked]:bg-emerald-600"
-                          aria-label={
-                            sheetState.pos.active
-                              ? "Inhabilitar punto de venta"
-                              : "Habilitar punto de venta"
-                          }
-                        />
+                        <span className="inline-flex">
+                          <Switch
+                            checked={sheetState.pos.active}
+                            disabled={isTogglingStatus}
+                            onCheckedChange={() => setShowToggleConfirm(true)}
+                            className="data-[state=checked]:bg-emerald-600"
+                            aria-label={
+                              sheetState.pos.active
+                                ? "Inhabilitar punto de venta"
+                                : "Habilitar punto de venta"
+                            }
+                          />
+                        </span>
                       </TooltipTrigger>
                       <TooltipContent side="bottom">
                         {sheetState.pos.active
