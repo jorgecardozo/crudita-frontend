@@ -28,22 +28,15 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-} from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   type Dispatch,
   type SetStateAction,
-  useEffect,
   useId,
   useRef,
   useState,
 } from "react";
-import { Button } from "@/components/design-system/button";
+import { Pagination } from "@/components/design-system/pagination";
 import { Skeleton } from "@/components/design-system/skeleton";
 import {
   Table,
@@ -252,26 +245,13 @@ export function DataTable<TData, TValue>({
     resetDragState();
   };
 
-  const [pageSizeInput, setPageSizeInput] = useState(
-    String(pagination.pageSize),
-  );
-
-  useEffect(() => {
-    setPageSizeInput(String(pagination.pageSize));
-  }, [pagination.pageSize]);
-
-  const clampPageSize = (value: number) =>
-    Math.min(Math.max(Math.floor(value) || 10, 1), 200);
-
-  const applyPageSize = (size: number) => {
-    // Read the latest params so an apply fired after a navigation (e.g. a
-    // page change inside the debounce window) neither repeats nor reverts it.
+  // Mirrors the old inline applyPageSize: read the latest params (not a
+  // stale closure from when Pagination's debounce timeout was scheduled)
+  // and always reset to page 0 when the size actually changes.
+  const handlePageSizeChange = (size: number) => {
     const params = new URLSearchParams(searchParamsRef.current.toString());
     const current = Number(params.get(sizeParam) ?? "10") || 10;
-    if (size === current) {
-      setPageSizeInput(String(size));
-      return;
-    }
+    if (size === current) return;
     params.delete(pageParam);
     if (size !== 10) params.set(sizeParam, String(size));
     else params.delete(sizeParam);
@@ -279,19 +259,9 @@ export function DataTable<TData, TValue>({
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
 
-  // Debounce free-typed page sizes so the URL updates as the user types.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: debounce debe dispararse solo al tipear, no al aplicar el size
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (pageSizeInput.trim() !== "") {
-        applyPageSize(clampPageSize(Number(pageSizeInput)));
-      }
-    }, 500);
-    return () => clearTimeout(timeout);
-  }, [pageSizeInput]);
-
-  const applyPageSizeInput = () => {
-    applyPageSize(clampPageSize(Number(pageSizeInput)));
+  const handlePageIndexChange = (pageIndex: number) => {
+    if (isServerPaginated) goToPage(pageIndex);
+    else table.setPageIndex(pageIndex);
   };
 
   const canPreviousPage = isServerPaginated
@@ -471,81 +441,16 @@ export function DataTable<TData, TValue>({
         </DndContext>
       </div>
 
-      {/* ── Pagination ── */}
       {!hidePagination && !loading && displayPageCount > 0 && (
-        <div className="flex items-center justify-between px-2">
-          <div className="flex items-center gap-3">
-            <Typography variant="subtitle2" component="span">
-              Página {displayPageIndex + 1} de {displayPageCount}
-            </Typography>
-            <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              Filas por página
-              <input
-                className="h-8 w-16 rounded-md border bg-background px-2 text-sm"
-                min={1}
-                onChange={(event) => setPageSizeInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    applyPageSizeInput();
-                  }
-                }}
-                type="number"
-                value={pageSizeInput}
-              />
-            </label>
-          </div>
-          <div className="flex items-center gap-1">
-            <Button
-              aria-label="Primera página"
-              variant="secondary-outline"
-              size="icon-sm"
-              onClick={() =>
-                isServerPaginated ? goToPage(0) : table.setPageIndex(0)
-              }
-              disabled={!canPreviousPage}
-            >
-              <ChevronsLeft className="size-4" />
-            </Button>
-            <Button
-              aria-label="Página anterior"
-              variant="secondary-outline"
-              size="icon-sm"
-              onClick={() =>
-                isServerPaginated
-                  ? goToPage(currentPage - 1)
-                  : table.previousPage()
-              }
-              disabled={!canPreviousPage}
-            >
-              <ChevronLeft className="size-4" />
-            </Button>
-            <Button
-              aria-label="Página siguiente"
-              variant="secondary-outline"
-              size="icon-sm"
-              onClick={() =>
-                isServerPaginated ? goToPage(currentPage + 1) : table.nextPage()
-              }
-              disabled={!canNextPage}
-            >
-              <ChevronRight className="size-4" />
-            </Button>
-            <Button
-              aria-label="Última página"
-              variant="secondary-outline"
-              size="icon-sm"
-              onClick={() =>
-                isServerPaginated
-                  ? goToPage(pageCount - 1)
-                  : table.setPageIndex(table.getPageCount() - 1)
-              }
-              disabled={!canNextPage}
-            >
-              <ChevronsRight className="size-4" />
-            </Button>
-          </div>
-        </div>
+        <Pagination
+          pageIndex={displayPageIndex}
+          pageCount={displayPageCount}
+          pageSize={pagination.pageSize}
+          onPageIndexChange={handlePageIndexChange}
+          onPageSizeChange={handlePageSizeChange}
+          canPreviousPage={canPreviousPage}
+          canNextPage={canNextPage}
+        />
       )}
     </div>
   );
