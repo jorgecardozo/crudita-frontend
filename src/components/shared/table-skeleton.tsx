@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/design-system/skeleton";
 import { cn } from "@/lib/utils";
 
 interface TableSkeletonProps {
@@ -20,18 +21,15 @@ export function TableSkeleton({
     <div className={cn("space-y-4", className)}>
       {withHeader && (
         <div className="flex items-center justify-between">
-          <div className="h-8 w-48 animate-pulse rounded bg-muted" />
-          <div className="h-9 w-9 animate-pulse rounded bg-muted" />
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-9 w-9" />
         </div>
       )}
 
       <div className="rounded-lg border">
         <div className="flex border-b bg-muted/30 px-4 py-3 gap-4">
           {headerKeys.map((key) => (
-            <div
-              key={key}
-              className="h-4 flex-1 animate-pulse rounded bg-muted"
-            />
+            <Skeleton key={key} className="h-4 flex-1" />
           ))}
         </div>
         {rowKeys.map((rowKey, rowIdx) => (
@@ -40,9 +38,9 @@ export function TableSkeleton({
             className="flex border-b px-4 py-3 gap-4 last:border-b-0"
           >
             {headerKeys.map((cellKey, colIdx) => (
-              <div
+              <Skeleton
                 key={cellKey}
-                className="h-4 flex-1 animate-pulse rounded bg-muted/60"
+                className="h-4 flex-1 bg-muted/60"
                 style={{
                   animationDelay: `${(rowIdx * columns + colIdx) * 50}ms`,
                 }}

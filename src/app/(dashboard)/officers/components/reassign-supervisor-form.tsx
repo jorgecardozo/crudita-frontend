@@ -1,6 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/design-system/button";
@@ -37,6 +38,7 @@ export function ReassignSupervisorForm({
   onSuccess,
   onCancel,
 }: ReassignSupervisorFormProps) {
+  const router = useRouter();
   const [supervisorId, setSupervisorId] = useState(currentSupervisorId ?? "");
   const [effectiveDate, setEffectiveDate] = useState(
     format(new Date(), "yyyy-MM-dd"),
@@ -150,7 +152,16 @@ export function ReassignSupervisorForm({
 
       {/* ── Actions ── */}
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="secondary-outline" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="secondary-outline"
+          // onCancel is only passed when a Sheet renders this (closeSheet)
+          // -- the standalone /officers/[id]/edit page passes nothing, so
+          // Cancelar did nothing there. router.back() is the right default
+          // for a plain page the same way FormPageLayout's own back arrow
+          // already falls back to it.
+          onClick={onCancel ?? (() => router.back())}
+        >
           Cancelar
         </Button>
         <Button

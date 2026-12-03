@@ -3,6 +3,7 @@
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/design-system/button";
+import { Card } from "@/components/design-system/card";
 import { Typography } from "@/components/design-system/typography";
 
 export default function SupervisorsError({
@@ -13,13 +14,13 @@ export default function SupervisorsError({
   reset: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-lg border border-red-200 bg-red-50 p-8 text-center">
-      <AlertTriangle className="h-10 w-10 text-red-500" />
+    <Card className="flex flex-col items-center justify-center gap-4 border-destructive/20 bg-destructive/10 p-8 text-center">
+      <AlertTriangle className="h-10 w-10 text-destructive" />
       <div>
-        <Typography variant="h3" className="text-red-800">
+        <Typography variant="h3" className="text-destructive">
           Error al cargar supervisores
         </Typography>
-        <Typography variant="body1" className="mt-1 text-red-600">
+        <Typography variant="body1" className="mt-1 text-destructive">
           {error.message}
         </Typography>
       </div>
@@ -32,6 +33,6 @@ export default function SupervisorsError({
         <RotateCcw className="h-3.5 w-3.5" />
         Reintentar
       </Button>
-    </div>
+    </Card>
   );
 }

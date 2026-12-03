@@ -30,7 +30,12 @@ export default async function DashboardLayout({
           space as blank page below a short table. Pages that don't opt in
           (edit forms, etc.) render exactly as before: flex-1 on <main>
           doesn't force their content taller than it naturally is. */}
-      <div className="container mx-auto flex min-h-screen flex-col px-4 py-6">
+      {/* pt-20, not py-6, below lg: the mobile hamburger (fixed top-4
+          left-4, sidebar.tsx) floats on top of whatever's at the very top
+          of the page -- PageHeader's own rounded corner was sitting right
+          under it. Desktop has no such button, so lg keeps the original
+          pt-6. */}
+      <div className="container mx-auto flex min-h-screen flex-col px-4 pt-20 pb-6 lg:pt-6">
         <main className="flex flex-1 flex-col">{children}</main>
       </div>
     </div>

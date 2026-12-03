@@ -2,7 +2,7 @@
 
 import type { VisibilityState } from "@tanstack/react-table";
 import { UserCog } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { Badge } from "@/components/design-system/badge";
 import type { ComboboxOption } from "@/components/design-system/combobox";
@@ -42,15 +42,33 @@ export function OfficersPanel({
   error?: { message: string; errorType?: ActionErrorType };
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  // The Supervisor cell for every officer, not a whole-row click -- see
-  // columns.tsx: clicking it opens this same sheet for that officer,
-  // reactively swapping if a different officer's Supervisor cell is
-  // clicked while already open, same non-modal pattern as Points of Sale.
-  const [sheetOfficer, setSheetOfficer] = useState<OfficerRow | null>(null);
+  // URL-driven (?sheet=<officerId>), not local state -- same reasoning as
+  // PointsOfSalePanel: sharing the link reopens this same officer's sheet
+  // for whoever opens it. The Supervisor cell for every officer, not a
+  // whole-row click -- see columns.tsx: clicking it opens this same sheet
+  // for that officer, reactively swapping if a different officer's
+  // Supervisor cell is clicked while already open, same non-modal pattern
+  // as Points of Sale.
+  const sheetParam = searchParams.get("sheet");
+  const sheetOfficer: OfficerRow | null = sheetParam
+    ? (data.find((o) => String(o.id) === sheetParam) ?? null)
+    : null;
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
-  const closeSheet = () => setSheetOfficer(null);
+  const updateSheetParam = (value: string | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set("sheet", value);
+    else params.delete("sheet");
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  };
+
+  const closeSheet = () => updateSheetParam(null);
   const handleSaved = () => {
     closeSheet();
     router.refresh();
@@ -93,7 +111,7 @@ export function OfficersPanel({
           data={data}
           columnVisibility={columnVisibility}
           onColumnVisibilityChange={setColumnVisibility}
-          onSupervisorClick={setSheetOfficer}
+          onSupervisorClick={(officer) => updateSheetParam(String(officer.id))}
         />
       </div>
 

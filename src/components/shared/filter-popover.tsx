@@ -101,7 +101,7 @@ export function FilterPopover({
           {/* Left: one row per filter type */}
           <div
             role="tablist"
-            className="w-[44%] shrink-0 overflow-y-auto border-r bg-muted/30 py-2"
+            className="w-[44%] shrink-0 space-y-1 overflow-y-auto border-r bg-muted/30 py-2"
           >
             {groups.map((group) => {
               const isActive = activeGroup?.id === group.id;
@@ -113,7 +113,7 @@ export function FilterPopover({
                   aria-selected={isActive}
                   onClick={() => setActiveGroupId(group.id)}
                   className={cn(
-                    "flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition-colors duration-150",
+                    "flex w-full cursor-pointer items-center gap-2 px-3 py-2.5 text-left text-sm transition-colors duration-150",
                     isActive
                       ? "bg-background font-bold text-lupita-blue"
                       : "text-foreground hover:bg-muted",
@@ -132,7 +132,7 @@ export function FilterPopover({
           </div>
 
           {/* Right: the selected filter's options */}
-          <div className="flex-1 overflow-y-auto p-2">
+          <div className="flex-1 space-y-1 overflow-y-auto p-2">
             {activeGroup?.options.map((option) => {
               const isSelected = activeGroup.selectedValue === option.value;
               return (
@@ -141,7 +141,7 @@ export function FilterPopover({
                   type="button"
                   onClick={() => activeGroup.onSelect(option.value)}
                   className={cn(
-                    "flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm transition-colors duration-150",
+                    "flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm transition-colors duration-150",
                     isSelected
                       ? "bg-lupita-blue/10 text-lupita-blue"
                       : "text-foreground hover:bg-muted",
@@ -179,7 +179,7 @@ export function FilterPopover({
               type="button"
               onClick={onClear}
               disabled={!hasActive}
-              className="rounded-full px-3 py-1.5 text-xs font-bold text-lupita-blue outline-none transition-colors hover:bg-lupita-blue/10 focus-visible:ring-2 focus-visible:ring-lupita-blue/40 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent"
+              className="cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold text-lupita-blue outline-none transition-colors hover:bg-lupita-blue/10 focus-visible:ring-2 focus-visible:ring-lupita-blue/40 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent"
             >
               Limpiar filtros
             </button>

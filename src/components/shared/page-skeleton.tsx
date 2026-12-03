@@ -1,11 +1,8 @@
-// Libs
-
+// Components
+import { Skeleton } from "@/components/design-system/skeleton";
 import { TableSkeleton } from "@/components/shared/table-skeleton";
+// Utils
 import { cn } from "@/lib/utils";
-
-function Block({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded bg-muted", className)} />;
-}
 
 interface PageSkeletonProps {
   /** Width class of the title placeholder (matches each view's heading). */
@@ -38,10 +35,10 @@ export function PageSkeleton({
     <section className={cn("space-y-4", className)}>
       {/* Title + header actions (matches FilterPanel's title row) */}
       <div className="flex items-center justify-between">
-        <Block className={cn("h-8", titleWidth)} />
+        <Skeleton className={cn("h-8", titleWidth)} />
         <div className="flex items-center gap-2">
-          {createButton && <Block className="h-9 w-44" />}
-          <Block className="h-9 w-9" />
+          {createButton && <Skeleton className="h-9 w-44" />}
+          <Skeleton className="h-9 w-9" />
         </div>
       </div>
 
@@ -51,8 +48,8 @@ export function PageSkeleton({
           {Array.from({ length: filterFields }, (_, i) => `f${i}`).map(
             (key) => (
               <div key={key} className="flex flex-col gap-1">
-                <Block className="h-3 w-16" />
-                <Block className="h-8 w-44" />
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="h-8 w-44" />
               </div>
             ),
           )}

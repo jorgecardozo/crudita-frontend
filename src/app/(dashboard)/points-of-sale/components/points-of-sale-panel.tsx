@@ -2,7 +2,7 @@
 
 import type { VisibilityState } from "@tanstack/react-table";
 import { Plus, Store } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/design-system/badge";
 import { Button } from "@/components/design-system/button";
@@ -56,8 +56,26 @@ export function PointsOfSalePanel({
   error?: { message: string; errorType?: ActionErrorType };
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const [sheetState, setSheetState] = useState<SheetState | null>(null);
+  // URL-driven, not local state: a "sheet" query param (?sheet=new or
+  // ?sheet=<id>) so sharing the link reopens the SAME create/edit panel for
+  // whoever opens it, the same way page/size/filters already do. Reading
+  // it back out of data (the current page's rows) means a shared link only
+  // resolves correctly when it also carries the page/filter params that
+  // made that row part of `data` in the first place -- true for any link
+  // copied straight from the address bar, since those are already there.
+  const sheetParam = searchParams.get("sheet");
+  const sheetState: SheetState | null =
+    sheetParam === "new"
+      ? { mode: "create" }
+      : sheetParam
+        ? (() => {
+            const pos = data.find((p) => String(p.id) === sheetParam);
+            return pos ? { mode: "edit" as const, pos } : null;
+          })()
+        : null;
   // Clicking a row has to swap this panel's content, not dismiss it -- so
   // the Sheet is non-modal and this is the one exemption to its own
   // outside-click dismissal: a click that lands inside the table doesn't
@@ -68,7 +86,17 @@ export function PointsOfSalePanel({
     [allowMultipleDocuments],
   );
 
-  const closeSheet = () => setSheetState(null);
+  const updateSheetParam = (value: string | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set("sheet", value);
+    else params.delete("sheet");
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  };
+
+  const closeSheet = () => updateSheetParam(null);
   const handleSaved = () => {
     closeSheet();
     router.refresh();
@@ -85,7 +113,7 @@ export function PointsOfSalePanel({
           <Button
             size="sm"
             className="gap-1"
-            onClick={() => setSheetState({ mode: "create" })}
+            onClick={() => updateSheetParam("new")}
           >
             <Plus className="h-4 w-4" />
             Nuevo
@@ -114,7 +142,7 @@ export function PointsOfSalePanel({
           allowMultipleDocuments={allowMultipleDocuments}
           columnVisibility={columnVisibility}
           onColumnVisibilityChange={setColumnVisibility}
-          onRowClick={(pos) => setSheetState({ mode: "edit", pos })}
+          onRowClick={(pos) => updateSheetParam(String(pos.id))}
         />
       </div>
 
@@ -151,7 +179,7 @@ export function PointsOfSalePanel({
                 : ""}
             </SheetDescription>
           </SheetHeader>
-          <div className="flex-1 overflow-y-auto px-6 pb-6">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-6 pb-6">
             {sheetState?.mode === "create" && (
               <PointOfSaleForm
                 key="create"

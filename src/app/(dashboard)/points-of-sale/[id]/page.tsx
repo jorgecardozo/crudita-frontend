@@ -170,14 +170,11 @@ export default async function PointOfSaleDetailPage({
             {pos.business_name}
           </Typography>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            {/* One text node, not three separate spans: wrapping them as
+                independent flex children could leave the "·" stranded
+                alone on its own line on a narrow screen. */}
             <Typography variant="body1" component="span">
-              ID: {pos.id}
-            </Typography>
-            <Typography variant="body1" component="span">
-              ·
-            </Typography>
-            <Typography variant="body1" component="span">
-              CUIT: {pos.cuit || "—"}
+              ID: {pos.id} · CUIT: {pos.cuit || "—"}
             </Typography>
             <Badge
               variant={pos.active ? "success" : "neutral"}
@@ -188,12 +185,14 @@ export default async function PointOfSaleDetailPage({
           </div>
         </div>
         {currentOfficer && (
-          <div className="flex shrink-0 items-center gap-3 border-l pl-4">
+          <div className="flex w-full shrink-0 items-center gap-3 border-t pt-4 sm:w-auto sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
             <Avatar size="sm">
               <UserRoundCog className="size-4" />
             </Avatar>
             <div>
-              <Typography variant="caption">Oficial vigente</Typography>
+              <Typography variant="caption" className="block">
+                Oficial vigente
+              </Typography>
               <Link
                 className="font-semibold text-lupita-blue hover:underline"
                 href={ROUTES.OFFICER_DETAIL(currentOfficer.id)}

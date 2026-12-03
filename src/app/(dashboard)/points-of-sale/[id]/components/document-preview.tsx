@@ -3,14 +3,14 @@
 // Libraries
 import { Download, Eye } from "lucide-react";
 import { useState } from "react";
-
-// Components
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/components/design-system/dialog";
+// Components
+import { Skeleton } from "@/components/design-system/skeleton";
 
 // Types
 import type { DocumentDto } from "@/lib/types";
@@ -31,7 +31,7 @@ export function DocumentActions({
     <div className="flex items-center gap-1">
       <button
         aria-label={`Previsualizar ${filename}`}
-        className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="cursor-pointer rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
         onClick={() => {
           setLoading(true);
           setOpen(true);
@@ -70,21 +70,21 @@ export function DocumentActions({
                 aria-live="polite"
                 className="absolute inset-0 block rounded-md border bg-card p-6"
               >
-                <span className="flex h-full animate-pulse flex-col gap-4">
-                  <span className="block h-6 w-2/5 rounded bg-muted" />
-                  <span className="block h-4 w-full rounded bg-muted" />
-                  <span className="block h-4 w-11/12 rounded bg-muted" />
-                  <span className="block h-4 w-4/5 rounded bg-muted" />
-                  <span className="block h-4 w-full rounded bg-muted" />
-                  <span className="block h-40 w-full rounded-md bg-muted" />
-                  <span className="block h-4 w-full rounded bg-muted" />
-                  <span className="block h-4 w-11/12 rounded bg-muted" />
-                  <span className="block h-4 w-3/5 rounded bg-muted" />
-                  <span className="block h-4 w-full rounded bg-muted" />
-                  <span className="block h-4 w-2/3 rounded bg-muted" />
-                  <span className="block h-28 w-full rounded-md bg-muted" />
-                  <span className="block h-4 w-4/5 rounded bg-muted" />
-                </span>
+                <div className="flex h-full flex-col gap-4">
+                  <Skeleton className="h-6 w-2/5" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-11/12" />
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-40 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-11/12" />
+                  <Skeleton className="h-4 w-3/5" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-28 w-full" />
+                  <Skeleton className="h-4 w-4/5" />
+                </div>
               </output>
             )}
             <iframe

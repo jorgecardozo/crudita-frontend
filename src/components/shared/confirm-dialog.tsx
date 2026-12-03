@@ -10,7 +10,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/components/design-system/alert-dialog";
+import { cn } from "@/lib/utils";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -57,14 +58,28 @@ export function ConfirmDialog({
               handleConfirm();
             }}
             disabled={isPending}
-            className={
-              variant === "destructive"
-                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                : undefined
-            }
+            className={cn(
+              // Same technique as Button's own loading state: the label
+              // stays in flow (invisible) so it alone sizes the button,
+              // and the spinner overlays it absolutely instead of adding
+              // its own width as a flex sibling -- otherwise the button
+              // visibly widens the moment it's clicked.
+              isPending && "relative",
+              variant === "destructive" &&
+                "bg-destructive text-white hover:bg-destructive/90",
+            )}
           >
-            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {confirmLabel}
+            {isPending ? (
+              <>
+                <Loader2
+                  className="absolute inset-0 m-auto h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                />
+                <span className="opacity-0">{confirmLabel}</span>
+              </>
+            ) : (
+              confirmLabel
+            )}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

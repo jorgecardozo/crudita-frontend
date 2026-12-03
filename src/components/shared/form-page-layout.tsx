@@ -3,6 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/design-system/button";
+import { Card } from "@/components/design-system/card";
 import { Typography } from "@/components/design-system/typography";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +54,7 @@ export function FormPageLayout({
       </div>
 
       {/* ── Form card ── */}
-      <div className="rounded-lg border bg-card p-6 shadow-sm">{children}</div>
+      <Card>{children}</Card>
     </section>
   );
 }

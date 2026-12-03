@@ -3,8 +3,8 @@
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/design-system/button";
+import { Input } from "@/components/design-system/input";
 import { Typography } from "@/components/design-system/typography";
-import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,

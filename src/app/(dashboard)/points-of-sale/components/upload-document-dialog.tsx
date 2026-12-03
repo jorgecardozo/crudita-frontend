@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/design-system/button";
-import { DocumentDropzone } from "@/components/shared/document-dropzone";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +10,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/components/design-system/dialog";
+import { DocumentDropzone } from "@/components/shared/document-dropzone";
 import type { DocumentDto } from "@/lib/types";
 import { uploadDocumentAction } from "../actions";
 

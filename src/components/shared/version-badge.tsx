@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/design-system/alert";
 import { Button } from "@/components/design-system/button";
-import { Typography } from "@/components/design-system/typography";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/components/design-system/dialog";
+import { Typography } from "@/components/design-system/typography";
 import {
   getEnvironmentColor,
   getTimeSinceBuild,

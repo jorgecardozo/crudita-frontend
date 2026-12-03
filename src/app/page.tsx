@@ -10,6 +10,7 @@ import CruditaLogo from "@/assets/icons/crudita.svg";
 
 // Components
 import { Button } from "@/components/design-system/button";
+import { Card } from "@/components/design-system/card";
 import { Typography } from "@/components/design-system/typography";
 
 // Libs
@@ -111,7 +112,7 @@ function Brand() {
 
 function WaitingForAuthCard() {
   return (
-    <section className="bg-background flex w-full max-w-md flex-col items-center gap-5 rounded-xl border p-8 text-center shadow-sm">
+    <Card className="flex w-full max-w-md flex-col items-center gap-5 bg-background p-8 text-center">
       <div className="bg-primary/10 rounded-full p-3">
         <KeyRound className="text-primary h-7 w-7" />
       </div>
@@ -121,7 +122,7 @@ function WaitingForAuthCard() {
           Ingresá desde el portal de Login Unificado para acceder a Crudita.
         </Typography>
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -138,7 +139,7 @@ function AuthErrorCard({
   // have its URL; otherwise fall back to the home page.
   const retryHref = loginUrl ?? ROUTES.HOME;
   return (
-    <section className="bg-background flex w-full max-w-md flex-col items-center gap-5 rounded-xl border border-red-200 p-8 text-center shadow-sm">
+    <Card className="flex w-full max-w-md flex-col items-center gap-5 border-red-200 bg-background p-8 text-center">
       <div className="rounded-full bg-red-100 p-3">
         <AlertTriangle className="h-7 w-7 text-red-600" />
       </div>
@@ -157,6 +158,6 @@ function AuthErrorCard({
           Código de error: <span className="font-mono">{code}</span>
         </Typography>
       ) : null}
-    </section>
+    </Card>
   );
 }

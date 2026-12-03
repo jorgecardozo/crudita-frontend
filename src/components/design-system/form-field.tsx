@@ -1,8 +1,8 @@
 "use client";
 
 import type * as React from "react";
+import { Input } from "@/components/design-system/input";
 import { Typography } from "@/components/design-system/typography";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { REQUIRED_FIELD_MARK } from "@/lib/ui-labels";
 import { cn } from "@/lib/utils";

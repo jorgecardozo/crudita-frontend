@@ -44,6 +44,7 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/design-system/button";
+import { Skeleton } from "@/components/design-system/skeleton";
 import {
   Table,
   TableBody,
@@ -84,6 +85,14 @@ interface DataTableProps<TData, TValue> {
    * inside it -- those already do their own thing) calls this with that
    * row's data. */
   onRowClick?: (row: TData) => void;
+  /** Renders skeletonRows of pulsing placeholder cells instead of `data`,
+   * under the SAME real header (from `columns`) -- a loading.tsx can render
+   * the actual PageHeader/column labels immediately (they don't depend on
+   * the fetch) and only this part needs to stand in for data that isn't
+   * back yet. Pagination hides itself while this is on; there's nothing
+   * real to page through yet. */
+  loading?: boolean;
+  skeletonRows?: number;
 }
 
 export function DataTable<TData, TValue>({
@@ -100,6 +109,8 @@ export function DataTable<TData, TValue>({
   columnVisibility: controlledColumnVisibility,
   onColumnVisibilityChange: controlledOnColumnVisibilityChange,
   onRowClick,
+  loading = false,
+  skeletonRows = 5,
 }: DataTableProps<TData, TValue>) {
   const isServerPaginated =
     pageCount !== undefined && currentPage !== undefined;
@@ -355,7 +366,23 @@ export function DataTable<TData, TValue>({
               ))}
             </TableHeader>
             <TableBody>
-              {table.getRowModel().rows.length ? (
+              {loading ? (
+                Array.from({ length: skeletonRows }, (_, rowIdx) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a fixed-size placeholder list, nothing to key on but position
+                  <TableRow key={rowIdx}>
+                    {table.getVisibleLeafColumns().map((column, colIdx) => (
+                      <TableCell key={column.id}>
+                        <Skeleton
+                          className="h-4 w-full max-w-32"
+                          style={{
+                            animationDelay: `${(rowIdx * table.getVisibleLeafColumns().length + colIdx) * 50}ms`,
+                          }}
+                        />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : table.getRowModel().rows.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
@@ -445,7 +472,7 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* ── Pagination ── */}
-      {!hidePagination && displayPageCount > 0 && (
+      {!hidePagination && !loading && displayPageCount > 0 && (
         <div className="flex items-center justify-between px-2">
           <div className="flex items-center gap-3">
             <Typography variant="subtitle2" component="span">

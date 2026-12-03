@@ -127,17 +127,22 @@ function Button({
       disabled={disabled || loading}
       className={cn(
         buttonVariants({ variant, size, className }),
-        // Keeps the button's own width stable while loading instead of
-        // shrinking to fit just the spinner -- swapping label for spinner
-        // on click would otherwise visibly narrow the button right as
-        // it's clicked.
+        // relative + the spinner below being absolute (not an inline
+        // flex sibling) is what actually keeps width stable: the invisible
+        // label alone determines the button's size, same as when not
+        // loading -- an inline spinner next to it would add its own
+        // width + the flex gap on top, visibly widening the button right
+        // as it's clicked.
         loading && "relative",
       )}
       {...props}
     >
       {loading && !asChild ? (
         <>
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <Loader2
+            className="absolute inset-0 m-auto size-4 animate-spin"
+            aria-hidden="true"
+          />
           <span className="opacity-0">{children}</span>
         </>
       ) : (

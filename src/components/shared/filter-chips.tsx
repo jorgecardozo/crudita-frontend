@@ -71,7 +71,7 @@ export function FilterChips({ filters, className }: FilterChipsProps) {
             onClick={() => removeFilter(chip.key)}
             aria-label={`Quitar filtro ${chip.label}`}
             title={`Quitar filtro ${chip.label}`}
-            className="flex size-4 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-lupita-blue/15"
+            className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-lupita-blue/15"
           >
             <X className="size-3" />
           </button>

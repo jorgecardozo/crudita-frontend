@@ -30,7 +30,7 @@ export function DetailQueryControls() {
       />
       <button
         type="submit"
-        className="h-9 rounded-md bg-primary px-3 text-sm text-primary-foreground"
+        className="h-9 cursor-pointer rounded-md bg-primary px-3 text-sm text-primary-foreground"
       >
         Buscar
       </button>

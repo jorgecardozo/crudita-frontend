@@ -1,7 +1,9 @@
 // Components
+import { FormPageLayout } from "@/components/shared/form-page-layout";
 
 // Libs
 import { withCurrentOption } from "@/lib/combobox-options";
+import { ROUTES } from "@/lib/routes";
 import { getSupervisorsForCombobox } from "../../../supervisors/actions";
 import { fetchOfficerSupervisors } from "../../_services/officer.service";
 import { ReassignSupervisorForm } from "../../components/reassign-supervisor-form";
@@ -45,14 +47,20 @@ export default async function EditOfficerPage({
   );
 
   return (
-    <ReassignSupervisorForm
-      officerId={id}
-      officerName={officerName}
-      officerLegajo={id} // TODO: fetch real legajo if an officer-by-id endpoint becomes available
-      currentSupervisorName={currentSupervisorName}
-      currentSupervisorStartDate={current?.start_date ?? null}
-      currentSupervisorId={currentSupervisorId}
-      supervisorOptions={supervisorOptions}
-    />
+    <FormPageLayout
+      title={currentSupervisorId ? "Cambiar Supervisor" : "Asignar Supervisor"}
+      description={`Oficial: ${officerName} (Legajo ${id})`}
+      backHref={ROUTES.OFFICERS}
+    >
+      <ReassignSupervisorForm
+        officerId={id}
+        officerName={officerName}
+        officerLegajo={id} // TODO: fetch real legajo if an officer-by-id endpoint becomes available
+        currentSupervisorName={currentSupervisorName}
+        currentSupervisorStartDate={current?.start_date ?? null}
+        currentSupervisorId={currentSupervisorId}
+        supervisorOptions={supervisorOptions}
+      />
+    </FormPageLayout>
   );
 }

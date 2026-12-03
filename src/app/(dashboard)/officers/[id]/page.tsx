@@ -171,14 +171,12 @@ export default async function OfficerDetailPage({
             {fullName(officer)}
           </Typography>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            {/* One text node, not three separate spans: on a narrow
+                screen, wrapping "Legajo: X" / "·" / "ID: X" as independent
+                flex children could leave the "·" stranded alone on its
+                own line. */}
             <Typography variant="body1" component="span">
-              Legajo: {officer.legajo || "—"}
-            </Typography>
-            <Typography variant="body1" component="span">
-              ·
-            </Typography>
-            <Typography variant="body1" component="span">
-              ID: {officer.id}
+              Legajo: {officer.legajo || "—"} · ID: {officer.id}
             </Typography>
             <Badge
               variant={enabled ? "success" : "neutral"}
@@ -189,7 +187,7 @@ export default async function OfficerDetailPage({
           </div>
         </div>
         {currentSupervisor && (
-          <div className="flex shrink-0 items-center gap-3 border-l pl-4">
+          <div className="flex w-full shrink-0 items-center gap-3 border-t pt-4 sm:w-auto sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
             <Avatar size="sm">
               <UserRoundCog className="size-4" />
             </Avatar>
