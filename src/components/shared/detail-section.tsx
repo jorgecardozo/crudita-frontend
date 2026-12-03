@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/design-system/avatar";
+import { Skeleton } from "@/components/design-system/skeleton";
 import { Typography } from "@/components/design-system/typography";
 import { cn } from "@/lib/utils";
 
@@ -53,5 +54,49 @@ export function RecordCount({ count }: { count: number }) {
     <Typography variant="caption" component="span" className="shrink-0">
       {count} {count === 1 ? "registro" : "registros"}
     </Typography>
+  );
+}
+
+/**
+ * Section's own shell (icon chip + title + description), loading --
+ * `children` takes whatever the real section holds (a <dl> of InfoRows
+ * below is the fallback, matching most Sections' own content; a few pass
+ * a TableSkeleton instead, same as the real Section would render a table).
+ */
+export function SectionSkeleton({
+  rows = 5,
+  children,
+  className,
+}: {
+  rows?: number;
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={cn("rounded-xl border bg-card p-4 shadow-sm", className)}
+    >
+      <div className="mb-3 flex items-start gap-3">
+        <Avatar size="sm" skeleton />
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-3 w-48" />
+        </div>
+      </div>
+      {children ?? (
+        <dl>
+          {Array.from({ length: rows }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size placeholder list, nothing to key on but position
+            <div
+              key={i}
+              className="grid grid-cols-[minmax(8rem,1fr)_minmax(0,2fr)] gap-2 border-b py-1.5 last:border-0"
+            >
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
   );
 }
