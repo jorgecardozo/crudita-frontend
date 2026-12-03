@@ -89,6 +89,28 @@
       transform: scaleX(0);
     }
   }
+
+  /* The "-outline" variants' label-reveal overlay: same 0%/70%/70.01%/
+     100% curve as progress-fill above (same duration+timing-function on
+     both elements keeps them synced through the shared wall-clock
+     timeline, even though this animates `width` and that one animates
+     `transform`), but width instead of scaleX -- scaling the overlay
+     would also horizontally squash the white text inside it, instead of
+     just revealing more of an already full-size, unscaled copy. */
+  @keyframes progress-fill-width {
+    0% {
+      width: 0%;
+    }
+    70% {
+      width: 100%;
+    }
+    70.01% {
+      width: 0%;
+    }
+    100% {
+      width: 0%;
+    }
+  }
 }
 
 :root {

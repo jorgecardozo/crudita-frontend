@@ -97,34 +97,31 @@ const buttonVariants = cva(
   },
 );
 
-// Only meaningful for loadingVariant="progress". The 4 "-outline"
-// variants pair a colored border/text with a transparent bg, so their
-// fill grows in with that same color -- this button filling with its
-// own accent, same color each one's hover already turns solid for
-// (hover:bg-X) for exactly that "activated" look; secondary-outline has
-// no filled sibling of its own (its hover is a neutral lupita-blue tint
-// instead, see buttonVariants' own comment on why), so it borrows that
-// same accent here too. A soft TINT (/20-30), not the opaque color: at
-// full opacity half the button would be covered in solid color and half
-// not yet, and the outline's own text color (unchanged here) would be
-// illegible against whichever half happened to already be covered.
-// Same bg-X/10-style soft-tint convention Badge's own soft variants
-// already use elsewhere. Solid variants have nothing to turn into --
-// they darken their OWN already-solid color with a black overlay
-// instead, which reads as "a slightly darker shade" without needing a
-// second color token per variant (and without an opaque-overlay
-// legibility problem, since white-on-solid text already has margin).
-const PROGRESS_FILL: Record<string, string> = {
-  default: "bg-black/15",
-  "default-outline": "bg-primary/30",
-  blue: "bg-black/15",
-  "blue-outline": "bg-lupita-blue/30",
-  secondary: "bg-black/10",
-  "secondary-outline": "bg-lupita-blue/20",
-  ghost: "bg-foreground/10",
-  destructive: "bg-black/15",
-  "destructive-outline": "bg-destructive/30",
-  link: "bg-foreground/10",
+// Only meaningful for loadingVariant="progress". The 3 "-outline"
+// variants whose hover already goes fully solid (hover:bg-X
+// hover:text-X-foreground -- see buttonVariants' own comment on why
+// secondary-outline is the one exception) fill with that SAME opaque
+// color here too, ending up looking exactly like their filled sibling
+// once the sweep completes -- not a lighter tint standing in for it.
+// `text` is the foreground color revealed through the clipped overlay
+// below, growing in sync with `fill` so the label's own color visibly
+// "paints over" left-to-right with the background instead of flipping
+// all at once. secondary-outline keeps its own hover's neutral tint
+// (never goes solid, so no text swap either). Solid variants have
+// nothing to turn into -- they darken their OWN already-solid color
+// with a black overlay instead, which reads as "a slightly darker
+// shade" without needing a second color token per variant.
+const PROGRESS_FILL: Record<string, { fill: string; text?: string }> = {
+  default: { fill: "bg-black/15" },
+  "default-outline": { fill: "bg-primary", text: "text-primary-foreground" },
+  blue: { fill: "bg-black/15" },
+  "blue-outline": { fill: "bg-lupita-blue", text: "text-white" },
+  secondary: { fill: "bg-black/10" },
+  "secondary-outline": { fill: "bg-lupita-blue/20" },
+  ghost: { fill: "bg-foreground/10" },
+  destructive: { fill: "bg-black/15" },
+  "destructive-outline": { fill: "bg-destructive", text: "text-white" },
+  link: { fill: "bg-foreground/10" },
 };
 
 function Button({
@@ -148,8 +145,10 @@ function Button({
     /** "spinner" (default): centered icon, label hidden but still in
      * flow so it alone sizes the button. "progress": label stays
      * visible, and PROGRESS_FILL's color for this variant grows left-to-
-     * right across the WHOLE button -- clipped to rounded-[inherit] so
-     * it respects the button's own corners -- instead of a spinner.
+     * right across the WHOLE button -- clipped by overflow-hidden on the
+     * button itself (see the className below) so the square-cornered
+     * fill rectangle respects the button's own rounded corners -- instead
+     * of a spinner.
      * Indeterminate (grows, then resets), not a determinate fill: there's
      * no real percent to report for an API call, same reasoning as every
      * spinner elsewhere in the app. MercadoPago/PersonalPay-style, for an
@@ -161,6 +160,7 @@ function Button({
     loadingVariant?: "spinner" | "progress";
   }) {
   const Comp = asChild ? Slot.Root : "button";
+  const progressFill = PROGRESS_FILL[variant ?? "default"] ?? PROGRESS_FILL.default;
 
   return (
     <Comp
@@ -193,6 +193,18 @@ function Button({
         // clearly red tint over white read as a grayish wash once
         // brightness-90 also dimmed the still-unfilled white portion).
         loading && loadingVariant === "spinner" && "brightness-90",
+        // The fill below is a plain rectangle, square corners and all --
+        // relying on its own rounded-[inherit] to match the button's
+        // curve fought with the scaleX transform (the radius is computed
+        // against the pre-transform box and didn't visibly survive being
+        // squashed, leaving a hard-edged rectangle poking past the
+        // button's own rounded corners while growing). Clipping it here
+        // instead, on the button itself, needs no matching math on the
+        // fill at all. Safe only because `loading` always sets
+        // `disabled`, and a disabled button can't receive focus to begin
+        // with -- otherwise this would risk cutting off the focus-visible
+        // ring too.
+        loading && loadingVariant === "progress" && "overflow-hidden",
       )}
       {...props}
     >
@@ -213,11 +225,28 @@ function Button({
                 // collapsed). A plain `[transform-origin:left]` + the
                 // keyframes' own scaleX(0) starting frame is the same end
                 // state with nothing for the animation to conflict with.
-                "absolute inset-y-0 left-0 w-full [transform-origin:left] animate-[progress-fill_1.6s_ease-in-out_infinite] rounded-[inherit]",
-                PROGRESS_FILL[variant ?? "default"] ?? PROGRESS_FILL.default,
+                "absolute inset-y-0 left-0 w-full [transform-origin:left] animate-[progress-fill_1.6s_ease-in-out_infinite]",
+                progressFill.fill,
               )}
             />
-            <span className="relative z-10">{children}</span>
+            {/* The label itself "paints" left-to-right in sync with the
+                fill: a normal-colored base copy, plus a second copy in
+                the solid-sibling's foreground color clipped by a sibling
+                whose WIDTH (not transform -- scaling would squash the
+                text) grows on the same 1.6s keyframe curve as the fill
+                above. grid-area:1/1 on both stacks them exactly on top of
+                each other without needing to measure/position manually. */}
+            <span className="relative z-10 grid">
+              <span className="[grid-area:1/1]">{children}</span>
+              {progressFill.text && (
+                <span
+                  aria-hidden="true"
+                  className="[grid-area:1/1] w-0 animate-[progress-fill-width_1.6s_ease-in-out_infinite] overflow-hidden whitespace-nowrap"
+                >
+                  <span className={progressFill.text}>{children}</span>
+                </span>
+              )}
+            </span>
           </>
         ) : (
           <>
