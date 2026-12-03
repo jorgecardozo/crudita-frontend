@@ -4,6 +4,7 @@ import type { VisibilityState } from "@tanstack/react-table";
 import { Plus, Store } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/design-system/badge";
 import { Button } from "@/components/design-system/button";
 import type { ComboboxOption } from "@/components/design-system/combobox";
@@ -15,10 +16,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/design-system/sheet";
+import { Switch } from "@/components/design-system/switch";
 import { ApiErrorBanner } from "@/components/shared/api-error-banner";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FilterPanel } from "@/components/shared/filter-panel";
 import { PageHeader } from "@/components/shared/page-header";
 import type { ActionErrorType, PointOfSaleDto } from "@/lib/types";
+import { togglePointOfSaleStatusAction } from "../actions";
 import { AssignOfficerForm } from "./assign-officer-form";
 import { getPointOfSaleColumns } from "./columns";
 import { POS_FILTERS } from "./pos-filters";
@@ -118,6 +122,36 @@ export function PointsOfSalePanel({
   const onAssignOfficerClick = (pos: PointOfSaleDto) =>
     updateSheetParam(`${ASSIGN_OFFICER_PREFIX}${pos.id}`);
 
+  // Same toggle PointOfSaleActions' "Inhabilitar"/"Habilitar" menu item
+  // runs, duplicated here instead of shared: this one always acts on the
+  // Sheet's own currently-open pos, that one on whatever row's dropdown
+  // triggered it.
+  const [showToggleConfirm, setShowToggleConfirm] = useState(false);
+  const [isTogglingStatus, setIsTogglingStatus] = useState(false);
+  const handleToggleStatus = async () => {
+    if (sheetState?.mode !== "edit") return;
+    const pos = sheetState.pos;
+    setIsTogglingStatus(true);
+    try {
+      const result = await togglePointOfSaleStatusAction(pos.id, pos.active);
+      if (result.success) {
+        toast.success(
+          pos.active
+            ? `Punto de venta "${pos.business_name}" inhabilitado`
+            : `Punto de venta "${pos.business_name}" habilitado`,
+        );
+        router.refresh();
+      } else {
+        toast.error(result.error);
+      }
+    } catch {
+      toast.error("Error al cambiar el estado del punto de venta.");
+    } finally {
+      setIsTogglingStatus(false);
+      setShowToggleConfirm(false);
+    }
+  };
+
   const columns = useMemo(
     () => getPointOfSaleColumns(allowMultipleDocuments, onAssignOfficerClick),
     // biome-ignore lint/correctness/useExhaustiveDependencies: onAssignOfficerClick is a fresh closure every render but only ever calls the stable updateSheetParam -- including it would recompute columns every render for no behavioral difference.
@@ -177,7 +211,24 @@ export function PointsOfSalePanel({
       >
         <SheetContent
           onInteractOutside={(e) => {
-            if (tableContainerRef.current?.contains(e.target as Node)) {
+            const target = e.target as Node;
+            if (tableContainerRef.current?.contains(target)) {
+              e.preventDefault();
+              return;
+            }
+            // The Sheet is non-modal (see sheet.tsx) so it dismisses on
+            // any outside pointer/focus event by default -- but a
+            // ConfirmDialog opened FROM INSIDE it (status toggle below,
+            // AssignOfficerForm's own "Confirmar Asignación") is a modal
+            // AlertDialog rendered in a separate portal. Opening it moves
+            // focus there, which this Sheet would otherwise read as focus
+            // having left it and close itself right under the confirm
+            // dialog.
+            if (
+              (target as Element)?.closest?.(
+                '[data-slot="alert-dialog-overlay"], [data-slot="alert-dialog-content"], [data-slot="dialog-overlay"], [data-slot="dialog-content"]',
+              )
+            ) {
               e.preventDefault();
             }
           }}
@@ -193,9 +244,34 @@ export function PointsOfSalePanel({
               </SheetTitle>
               {(sheetState?.mode === "edit" ||
                 sheetState?.mode === "assign-officer") && (
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <Badge variant="blue">{sheetState.pos.business_name}</Badge>
-                  <Badge variant="outline">Código {sheetState.pos.code}</Badge>
+                <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant="blue">{sheetState.pos.business_name}</Badge>
+                    <Badge variant="outline">
+                      Código {sheetState.pos.code}
+                    </Badge>
+                    {sheetState.mode === "edit" && (
+                      <Badge
+                        variant={sheetState.pos.active ? "success" : "neutral"}
+                        className="min-w-20"
+                      >
+                        {sheetState.pos.active ? "Activo" : "Inactivo"}
+                      </Badge>
+                    )}
+                  </div>
+                  {sheetState.mode === "edit" && (
+                    <Switch
+                      checked={sheetState.pos.active}
+                      disabled={isTogglingStatus}
+                      onCheckedChange={() => setShowToggleConfirm(true)}
+                      className="data-[state=checked]:bg-emerald-600"
+                      aria-label={
+                        sheetState.pos.active
+                          ? "Inhabilitar punto de venta"
+                          : "Habilitar punto de venta"
+                      }
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -247,6 +323,27 @@ export function PointsOfSalePanel({
           </div>
         </SheetContent>
       </Sheet>
+
+      {sheetState?.mode === "edit" && (
+        <ConfirmDialog
+          open={showToggleConfirm}
+          onOpenChange={setShowToggleConfirm}
+          title={
+            sheetState.pos.active
+              ? "Inhabilitar Punto de Venta"
+              : "Habilitar Punto de Venta"
+          }
+          description={
+            sheetState.pos.active
+              ? `¿Está seguro que desea inhabilitar el punto de venta "${sheetState.pos.business_name}" (código ${sheetState.pos.code})?`
+              : `¿Está seguro que desea habilitar el punto de venta "${sheetState.pos.business_name}" (código ${sheetState.pos.code})?`
+          }
+          confirmLabel={sheetState.pos.active ? "Inhabilitar" : "Habilitar"}
+          variant={sheetState.pos.active ? "destructive" : "default"}
+          onConfirm={handleToggleStatus}
+          isPending={isTogglingStatus}
+        />
+      )}
     </>
   );
 }
