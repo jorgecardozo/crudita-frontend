@@ -103,17 +103,27 @@ function Button({
   size = "default",
   asChild = false,
   loading = false,
+  loadingVariant = "spinner",
   disabled,
   children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
-    /** Spinner + auto-disabled. No effect when asChild: Slot needs
+    /** Auto-disabled either way. No effect when asChild: Slot needs
      * exactly one child element to clone onto, so there's nowhere to put
-     * an extra spinner alongside it (a loading nav link isn't a pattern
-     * this app has anyway). */
+     * an extra spinner/bar alongside it (a loading nav link isn't a
+     * pattern this app has anyway). */
     loading?: boolean;
+    /** "spinner" (default): centered icon, label hidden but still in
+     * flow so it alone sizes the button. "progress": label stays
+     * visible, with an indeterminate sweep along the bottom edge instead
+     * -- the MercadoPago/PersonalPay style for an action whose label is
+     * worth keeping on screen while it runs (e.g. "Guardar" on a form
+     * that's about to navigate away). Both darken the button the same
+     * way a native app's pressed state does, so it reads as "busy"
+     * whether or not you notice the spinner/bar itself. */
+    loadingVariant?: "spinner" | "progress";
   }) {
   const Comp = asChild ? Slot.Root : "button";
 
@@ -127,24 +137,45 @@ function Button({
       disabled={disabled || loading}
       className={cn(
         buttonVariants({ variant, size, className }),
-        // relative + the spinner below being absolute (not an inline
-        // flex sibling) is what actually keeps width stable: the invisible
-        // label alone determines the button's size, same as when not
-        // loading -- an inline spinner next to it would add its own
-        // width + the flex gap on top, visibly widening the button right
-        // as it's clicked.
+        // relative + the spinner/bar below being absolute (not an inline
+        // flex sibling) is what actually keeps width stable: the content
+        // alone determines the button's size, same as when not loading
+        // -- an inline spinner next to it would add its own width + the
+        // flex gap on top, visibly widening the button right as it's
+        // clicked.
         loading && "relative",
+        // Same darkening a native app's own pressed state uses --
+        // brightness, not a color swap, so it applies identically to a
+        // solid fill, an outline, or plain text across all 10 variants
+        // with no per-variant special-casing. disabled:opacity-50 below
+        // is overridden back to 100 here: `loading` always sets
+        // `disabled`, and stacking the generic "grayed out" look on top
+        // of this darkening read as a washed-out pink instead -- the
+        // brightness filter alone is the intended "busy" signal.
+        loading && "brightness-90 disabled:opacity-100",
       )}
       {...props}
     >
       {loading && !asChild ? (
-        <>
-          <Loader2
-            className="absolute inset-0 m-auto size-4 animate-spin"
-            aria-hidden="true"
-          />
-          <span className="opacity-0">{children}</span>
-        </>
+        loadingVariant === "progress" ? (
+          <>
+            {children}
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden rounded-b-lg"
+            >
+              <span className="absolute inset-y-0 left-0 w-2/5 animate-[progress-indeterminate_1.2s_ease-in-out_infinite] rounded-full bg-current/40" />
+            </span>
+          </>
+        ) : (
+          <>
+            <Loader2
+              className="absolute inset-0 m-auto size-4 animate-spin"
+              aria-hidden="true"
+            />
+            <span className="opacity-0">{children}</span>
+          </>
+        )
       ) : (
         children
       )}
