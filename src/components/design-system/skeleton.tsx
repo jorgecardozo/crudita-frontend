@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 /**
  * The one shared "gray pulsing block" primitive -- TableSkeleton and
  * page-skeleton.tsx each rolled their own `animate-pulse rounded bg-muted`
- * div before this existed. Any design-system component's own loading
- * placeholder (ButtonSkeleton, an input/select skeleton, a row of these
- * for a table) should compose from this one, not repeat the same three
- * classes again.
+ * div before this existed. Any other loading placeholder should compose
+ * from this one (a sized <Skeleton className="h-9 w-24 rounded-lg" />
+ * standing in for a button, a row of these for a table, ...) instead of
+ * repeating the same three classes again.
  */
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (

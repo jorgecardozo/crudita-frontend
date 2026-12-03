@@ -1,7 +1,6 @@
 // Components
 import { Avatar } from "@/components/design-system/avatar";
 import { Badge } from "@/components/design-system/badge";
-import { ButtonSkeleton } from "@/components/design-system/button-skeleton";
 import { Skeleton } from "@/components/design-system/skeleton";
 import { glassCardClassName } from "@/components/shared/page-header";
 // Utils
@@ -35,7 +34,9 @@ export function DetailHeaderSkeleton({
           <Skeleton className="h-7 w-56" />
           <Skeleton className="h-4 w-72" />
         </div>
-        <ButtonSkeleton size="sm" />
+        {/* Matches Button's own sm size (h-9) -- "Volver" is the only
+            button this placeholder stands in for. */}
+        <Skeleton className="h-9 w-24 rounded-lg" />
       </div>
 
       <header
