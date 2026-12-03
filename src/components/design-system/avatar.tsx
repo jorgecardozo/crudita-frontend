@@ -46,15 +46,43 @@ const avatarVariants = cva(
 
 interface AvatarProps
   extends Omit<React.ComponentProps<"div">, "color">,
-    VariantProps<typeof avatarVariants> {}
+    VariantProps<typeof avatarVariants> {
+  /** Renders this same size/shape box as a pulsing placeholder instead of
+   * its color + children -- while an officer/POS detail header's identity
+   * is still loading, the avatar should hold its spot, not just vanish. */
+  skeleton?: boolean;
+}
 
-function Avatar({ size, shape, color, className, ...props }: AvatarProps) {
+function Avatar({
+  size,
+  shape,
+  color,
+  skeleton = false,
+  className,
+  children,
+  ...props
+}: AvatarProps) {
+  if (skeleton) {
+    return (
+      <div
+        data-slot="avatar"
+        aria-hidden="true"
+        className={cn(
+          avatarVariants({ size, shape, color }),
+          "animate-pulse bg-muted",
+          className,
+        )}
+      />
+    );
+  }
   return (
     <div
       data-slot="avatar"
       className={cn(avatarVariants({ size, shape, color }), className)}
       {...props}
-    />
+    >
+      {children}
+    </div>
   );
 }
 

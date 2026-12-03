@@ -79,6 +79,10 @@ interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   name: string;
   error?: string;
   containerClassName?: string;
+  /** Pulsing h-11 placeholder in place of the whole field -- label and
+   * floating-label mechanics included, since there's no real value to
+   * animate the label around yet. */
+  skeleton?: boolean;
 }
 
 /**
@@ -109,8 +113,16 @@ export function FormInput({
   className,
   required = false,
   placeholder,
+  skeleton = false,
   ...inputProps
 }: FormInputProps) {
+  if (skeleton) {
+    return (
+      <div className={containerClassName}>
+        <Input skeleton className={cn("h-11", className)} />
+      </div>
+    );
+  }
   return (
     <div className={containerClassName}>
       {/* relative wraps ONLY the input: the label's top-1/2 below is

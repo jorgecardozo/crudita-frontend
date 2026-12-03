@@ -59,10 +59,31 @@ function Badge({
   className,
   variant = "default",
   asChild = false,
+  skeleton = false,
   ...props
 }: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+  VariantProps<typeof badgeVariants> & {
+    asChild?: boolean;
+    /** Pulsing placeholder in place of this badge's color + text -- e.g.
+     * the "Estado" cell/chip while its row's real data hasn't loaded yet.
+     * No effect when asChild (same reasoning as Button's loading prop). */
+    skeleton?: boolean;
+  }) {
   const Comp = asChild ? Slot.Root : "span";
+
+  if (skeleton && !asChild) {
+    return (
+      <span
+        data-slot="badge"
+        aria-hidden="true"
+        className={cn(
+          badgeVariants({ variant }),
+          "w-16 animate-pulse bg-muted text-transparent shadow-none",
+          className,
+        )}
+      />
+    );
+  }
 
   return (
     <Comp

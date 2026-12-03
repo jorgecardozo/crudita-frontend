@@ -7,7 +7,26 @@ import { cn } from "@/lib/utils";
 // was overriding focus-visible:border-lupita-blue/ring-lupita-blue one by
 // one, since Input's own default was still the stock gray ring -- baked in
 // here once instead of repeated at every usage.
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({
+  className,
+  type,
+  skeleton = false,
+  ...props
+}: React.ComponentProps<"input"> & {
+  /** Pulsing placeholder with this same h-8 box instead of a real input
+   * -- the field holds its spot in the layout while its value isn't
+   * loaded yet, same technique as Avatar/Badge's own skeleton prop. */
+  skeleton?: boolean;
+}) {
+  if (skeleton) {
+    return (
+      <div
+        data-slot="input"
+        aria-hidden="true"
+        className={cn("h-8 w-full animate-pulse rounded-lg bg-muted", className)}
+      />
+    );
+  }
   return (
     <input
       type={type}
