@@ -56,11 +56,13 @@ interface PointOfSaleActionsProps {
   pos: PointOfSaleDto;
   /** AppConfig FrontFeatureFlags -> allowMultiplePosDocuments. */
   allowMultipleDocuments: boolean;
+  onAssignOfficerClick: (pos: PointOfSaleDto) => void;
 }
 
 export function PointOfSaleActions({
   pos,
   allowMultipleDocuments,
+  onAssignOfficerClick,
 }: PointOfSaleActionsProps) {
   const router = useRouter();
   const [isToggling, setIsToggling] = useState(false);
@@ -126,11 +128,7 @@ export function PointOfSaleActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            onClick={() =>
-              router.push(ROUTES.POINT_OF_SALE_ASSIGN_OFFICER(pos.id))
-            }
-          >
+          <DropdownMenuItem onClick={() => onAssignOfficerClick(pos)}>
             <UserRoundCog className="mr-2 size-3.5" />
             Asignar Oficial
           </DropdownMenuItem>
@@ -204,6 +202,7 @@ export function PointOfSaleActions({
 
 export function getPointOfSaleColumns(
   allowMultipleDocuments: boolean,
+  onAssignOfficerClick: (pos: PointOfSaleDto) => void,
 ): ColumnDef<PointOfSaleDto>[] {
   return [
     {
@@ -264,6 +263,32 @@ export function getPointOfSaleColumns(
       },
     },
     {
+      id: "officer",
+      meta: { label: "Oficial" },
+      enableSorting: false,
+      // The endpoint already returns `officer` on every row (confirmed
+      // against the real /points-of-sale response) -- this was just never
+      // rendered. A button, not a Link: it opens the same Sheet "Asignar
+      // Oficial" renders from the Acciones menu below, not a real page
+      // navigation.
+      cell: ({ row }) => {
+        const officer = row.original.officer;
+        if (!officer) return "—";
+        return (
+          <button
+            type="button"
+            className="font-medium text-lupita-blue hover:underline"
+            onClick={(e) => {
+              e.stopPropagation();
+              onAssignOfficerClick(row.original);
+            }}
+          >
+            {officer.last_name}, {officer.first_name}
+          </button>
+        );
+      },
+    },
+    {
       id: "actions",
       meta: { label: "Acciones" },
       enableHiding: false,
@@ -272,6 +297,7 @@ export function getPointOfSaleColumns(
         <PointOfSaleActions
           pos={row.original}
           allowMultipleDocuments={allowMultipleDocuments}
+          onAssignOfficerClick={onAssignOfficerClick}
         />
       ),
     },

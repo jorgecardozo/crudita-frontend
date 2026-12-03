@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { FormPageLayout } from "@/components/shared/form-page-layout";
+import { ROUTES } from "@/lib/routes";
 import { getOfficersForCombobox } from "../../../officers/actions";
 import { getPointOfSaleByIdAction } from "../../actions";
 import { AssignOfficerForm } from "../../components/assign-officer-form";
@@ -35,11 +37,17 @@ export default async function AssignOfficerPage({
   const officerOptions = officerResult.success ? officerResult.data : [];
 
   return (
-    <AssignOfficerForm
-      pointOfSaleId={pos.id}
-      pointOfSaleName={pos.business_name}
-      pointOfSaleCode={pos.code}
-      officerOptions={officerOptions}
-    />
+    <FormPageLayout
+      title="Asignar Oficial"
+      description={`Punto de Venta: ${pos.business_name} (Código ${pos.code})`}
+      backHref={ROUTES.POINTS_OF_SALE}
+    >
+      <AssignOfficerForm
+        pointOfSaleId={pos.id}
+        pointOfSaleName={pos.business_name}
+        pointOfSaleCode={pos.code}
+        officerOptions={officerOptions}
+      />
+    </FormPageLayout>
   );
 }

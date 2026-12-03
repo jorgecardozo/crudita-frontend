@@ -19,6 +19,7 @@ import { ApiErrorBanner } from "@/components/shared/api-error-banner";
 import { FilterPanel } from "@/components/shared/filter-panel";
 import { PageHeader } from "@/components/shared/page-header";
 import type { ActionErrorType, PointOfSaleDto } from "@/lib/types";
+import { AssignOfficerForm } from "./assign-officer-form";
 import { getPointOfSaleColumns } from "./columns";
 import { POS_FILTERS } from "./pos-filters";
 import { PointOfSaleForm } from "./pos-form";
@@ -32,7 +33,16 @@ import { PointsOfSaleTable } from "./pos-table";
  * right next to Filtros. See SupervisorsPanel for why this isn't threading
  * the live react-table instance across that boundary instead.
  */
-type SheetState = { mode: "create" } | { mode: "edit"; pos: PointOfSaleDto };
+type SheetState =
+  | { mode: "create" }
+  | { mode: "edit"; pos: PointOfSaleDto }
+  | { mode: "assign-officer"; pos: PointOfSaleDto };
+
+// "officer-<id>" keeps assign-officer on the same single "sheet" param as
+// create/edit instead of a second query param -- one param to read back
+// out of a shared link, same reasoning the comment below already gives
+// for why this is URL-driven at all.
+const ASSIGN_OFFICER_PREFIX = "officer-";
 
 export function PointsOfSalePanel({
   data,
@@ -43,6 +53,7 @@ export function PointsOfSalePanel({
   groupOptions,
   allianceOptions,
   provinceOptions,
+  officerOptions,
   error,
 }: {
   data: PointOfSaleDto[];
@@ -53,6 +64,7 @@ export function PointsOfSalePanel({
   groupOptions: ComboboxOption[];
   allianceOptions: ComboboxOption[];
   provinceOptions: ComboboxOption[];
+  officerOptions: ComboboxOption[];
   error?: { message: string; errorType?: ActionErrorType };
 }) {
   const router = useRouter();
@@ -70,21 +82,23 @@ export function PointsOfSalePanel({
   const sheetState: SheetState | null =
     sheetParam === "new"
       ? { mode: "create" }
-      : sheetParam
+      : sheetParam?.startsWith(ASSIGN_OFFICER_PREFIX)
         ? (() => {
-            const pos = data.find((p) => String(p.id) === sheetParam);
-            return pos ? { mode: "edit" as const, pos } : null;
+            const id = sheetParam.slice(ASSIGN_OFFICER_PREFIX.length);
+            const pos = data.find((p) => String(p.id) === id);
+            return pos ? { mode: "assign-officer" as const, pos } : null;
           })()
-        : null;
+        : sheetParam
+          ? (() => {
+              const pos = data.find((p) => String(p.id) === sheetParam);
+              return pos ? { mode: "edit" as const, pos } : null;
+            })()
+          : null;
   // Clicking a row has to swap this panel's content, not dismiss it -- so
   // the Sheet is non-modal and this is the one exemption to its own
   // outside-click dismissal: a click that lands inside the table doesn't
   // count as "outside" even though it's outside the Sheet's own DOM.
   const tableContainerRef = useRef<HTMLDivElement>(null);
-  const columns = useMemo(
-    () => getPointOfSaleColumns(allowMultipleDocuments),
-    [allowMultipleDocuments],
-  );
 
   const updateSheetParam = (value: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -101,6 +115,14 @@ export function PointsOfSalePanel({
     closeSheet();
     router.refresh();
   };
+  const onAssignOfficerClick = (pos: PointOfSaleDto) =>
+    updateSheetParam(`${ASSIGN_OFFICER_PREFIX}${pos.id}`);
+
+  const columns = useMemo(
+    () => getPointOfSaleColumns(allowMultipleDocuments, onAssignOfficerClick),
+    // biome-ignore lint/correctness/useExhaustiveDependencies: onAssignOfficerClick is a fresh closure every render but only ever calls the stable updateSheetParam -- including it would recompute columns every render for no behavioral difference.
+    [allowMultipleDocuments],
+  );
 
   return (
     <>
@@ -143,6 +165,7 @@ export function PointsOfSalePanel({
           columnVisibility={columnVisibility}
           onColumnVisibilityChange={setColumnVisibility}
           onRowClick={(pos) => updateSheetParam(String(pos.id))}
+          onAssignOfficerClick={onAssignOfficerClick}
         />
       </div>
 
@@ -164,9 +187,12 @@ export function PointsOfSalePanel({
               <SheetTitle>
                 {sheetState?.mode === "create"
                   ? "Puntos de Venta / Nuevo"
-                  : "Puntos de Venta / Editar"}
+                  : sheetState?.mode === "assign-officer"
+                    ? "Puntos de Venta / Asignar Oficial"
+                    : "Puntos de Venta / Editar"}
               </SheetTitle>
-              {sheetState?.mode === "edit" && (
+              {(sheetState?.mode === "edit" ||
+                sheetState?.mode === "assign-officer") && (
                 <div className="flex shrink-0 items-center gap-1.5">
                   <Badge variant="blue">{sheetState.pos.business_name}</Badge>
                   <Badge variant="outline">Código {sheetState.pos.code}</Badge>
@@ -203,6 +229,17 @@ export function PointsOfSalePanel({
                 allowMultipleDocuments={allowMultipleDocuments}
                 documents={sheetState.pos.documents}
                 defaultValues={toFormValues(sheetState.pos)}
+                onSuccess={handleSaved}
+                onCancel={closeSheet}
+              />
+            )}
+            {sheetState?.mode === "assign-officer" && (
+              <AssignOfficerForm
+                key={sheetState.pos.id}
+                pointOfSaleId={sheetState.pos.id}
+                pointOfSaleName={sheetState.pos.business_name}
+                pointOfSaleCode={sheetState.pos.code}
+                officerOptions={officerOptions}
                 onSuccess={handleSaved}
                 onCancel={closeSheet}
               />

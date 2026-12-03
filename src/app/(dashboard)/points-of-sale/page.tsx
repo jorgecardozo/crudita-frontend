@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Typography } from "@/components/design-system/typography";
 import { getConfig } from "@/lib/config";
 import { STATUS_FILTER_VALUES } from "@/lib/status-filter.constants";
+import { getOfficersForCombobox } from "../officers/actions";
 import {
   getAlliancesForCombobox,
   getGroupsForCombobox,
@@ -27,14 +28,21 @@ export default async function PointsOfSalePage({
   const page = typeof params.page === "string" ? Number(params.page) : 0;
   const size = typeof params.size === "string" ? Number(params.size) : 10;
 
-  const [result, { flags }, groupResult, allianceResult, provinceResult] =
-    await Promise.all([
-      getPointsOfSaleAction({ active, query, page, size }),
-      getConfig(),
-      getGroupsForCombobox(),
-      getAlliancesForCombobox(),
-      getProvincesForCombobox(),
-    ]);
+  const [
+    result,
+    { flags },
+    groupResult,
+    allianceResult,
+    provinceResult,
+    officerResult,
+  ] = await Promise.all([
+    getPointsOfSaleAction({ active, query, page, size }),
+    getConfig(),
+    getGroupsForCombobox(),
+    getAlliancesForCombobox(),
+    getProvincesForCombobox(),
+    getOfficersForCombobox(),
+  ]);
   const data = result.success ? result.data : [];
   const totalPages = result.success ? result.totalPages : 0;
   const currentPage = result.success ? result.currentPage : 0;
@@ -61,6 +69,7 @@ export default async function PointsOfSalePage({
           groupOptions={groupResult.success ? groupResult.data : []}
           allianceOptions={allianceResult.success ? allianceResult.data : []}
           provinceOptions={provinceResult.success ? provinceResult.data : []}
+          officerOptions={officerResult.success ? officerResult.data : []}
           error={
             result.success
               ? undefined

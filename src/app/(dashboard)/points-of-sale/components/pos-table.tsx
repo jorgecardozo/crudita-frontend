@@ -17,6 +17,7 @@ interface PointsOfSaleTableProps {
   columnVisibility?: VisibilityState;
   onColumnVisibilityChange?: Dispatch<SetStateAction<VisibilityState>>;
   onRowClick?: (row: PointOfSaleDto) => void;
+  onAssignOfficerClick: (pos: PointOfSaleDto) => void;
 }
 
 export function PointsOfSaleTable({
@@ -28,10 +29,11 @@ export function PointsOfSaleTable({
   columnVisibility,
   onColumnVisibilityChange,
   onRowClick,
+  onAssignOfficerClick,
 }: PointsOfSaleTableProps) {
   const columns = useMemo(
-    () => getPointOfSaleColumns(allowMultipleDocuments),
-    [allowMultipleDocuments],
+    () => getPointOfSaleColumns(allowMultipleDocuments, onAssignOfficerClick),
+    [allowMultipleDocuments, onAssignOfficerClick],
   );
 
   return (

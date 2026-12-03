@@ -13,6 +13,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, refresh }),
 }));
 
+const onAssignOfficerClick = vi.fn();
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
@@ -78,7 +80,13 @@ async function openMenu() {
 
 describe("PointOfSaleActions", () => {
   it("lists all row actions except Editar, including Cargar Documento", async () => {
-    render(<PointOfSaleActions pos={pos} allowMultipleDocuments={false} />);
+    render(
+      <PointOfSaleActions
+        pos={pos}
+        allowMultipleDocuments={false}
+        onAssignOfficerClick={onAssignOfficerClick}
+      />,
+    );
     await openMenu();
 
     expect(screen.queryByText("Editar")).toBeNull();
@@ -87,16 +95,28 @@ describe("PointOfSaleActions", () => {
     expect(screen.getByText("Inhabilitar")).toBeTruthy();
   });
 
-  it("navigates to the assign-officer route when Asignar Oficial is clicked", async () => {
-    render(<PointOfSaleActions pos={pos} allowMultipleDocuments={false} />);
+  it("calls onAssignOfficerClick with this row's pos when Asignar Oficial is clicked", async () => {
+    render(
+      <PointOfSaleActions
+        pos={pos}
+        allowMultipleDocuments={false}
+        onAssignOfficerClick={onAssignOfficerClick}
+      />,
+    );
     await openMenu();
     await userEvent.click(screen.getByText("Asignar Oficial"));
 
-    expect(push).toHaveBeenCalledWith("/points-of-sale/42/assign-officer");
+    expect(onAssignOfficerClick).toHaveBeenCalledWith(pos);
   });
 
   it("opens the upload dialog when Cargar Documento is clicked", async () => {
-    render(<PointOfSaleActions pos={pos} allowMultipleDocuments={false} />);
+    render(
+      <PointOfSaleActions
+        pos={pos}
+        allowMultipleDocuments={false}
+        onAssignOfficerClick={onAssignOfficerClick}
+      />,
+    );
     await openMenu();
     await userEvent.click(screen.getByText("Cargar Documento"));
 
@@ -104,7 +124,13 @@ describe("PointOfSaleActions", () => {
   });
 
   it("opens the confirm dialog when Inhabilitar is clicked", async () => {
-    render(<PointOfSaleActions pos={pos} allowMultipleDocuments={false} />);
+    render(
+      <PointOfSaleActions
+        pos={pos}
+        allowMultipleDocuments={false}
+        onAssignOfficerClick={onAssignOfficerClick}
+      />,
+    );
     await openMenu();
     await userEvent.click(screen.getByText("Inhabilitar"));
 
@@ -125,6 +151,7 @@ describe("PointOfSaleActions — allowMultipleDocuments=false (one document per 
       <PointOfSaleActions
         pos={posWithDocument}
         allowMultipleDocuments={false}
+        onAssignOfficerClick={onAssignOfficerClick}
       />,
     );
     await openMenu();
@@ -138,6 +165,7 @@ describe("PointOfSaleActions — allowMultipleDocuments=false (one document per 
       <PointOfSaleActions
         pos={posWithDocument}
         allowMultipleDocuments={false}
+        onAssignOfficerClick={onAssignOfficerClick}
       />,
     );
     await openMenu();
@@ -156,6 +184,7 @@ describe("PointOfSaleActions — allowMultipleDocuments=false (one document per 
       <PointOfSaleActions
         pos={posWithDocument}
         allowMultipleDocuments={false}
+        onAssignOfficerClick={onAssignOfficerClick}
       />,
     );
     await openMenu();
@@ -182,6 +211,7 @@ describe("PointOfSaleActions — allowMultipleDocuments=true", () => {
       <PointOfSaleActions
         pos={posWithDocument}
         allowMultipleDocuments={true}
+        onAssignOfficerClick={onAssignOfficerClick}
       />,
     );
     await openMenu();
@@ -195,6 +225,7 @@ describe("PointOfSaleActions — allowMultipleDocuments=true", () => {
       <PointOfSaleActions
         pos={posWithDocument}
         allowMultipleDocuments={true}
+        onAssignOfficerClick={onAssignOfficerClick}
       />,
     );
     await openMenu();

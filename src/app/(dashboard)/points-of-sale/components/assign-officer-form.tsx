@@ -12,7 +12,6 @@ import {
 import { DatePicker } from "@/components/design-system/date-picker";
 import { FormField } from "@/components/design-system/form-field";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { FormPageLayout } from "@/components/shared/form-page-layout";
 import { ReadonlyField } from "@/components/shared/readonly-field";
 import { ROUTES } from "@/lib/routes";
 import { assignOfficerToPointOfSaleAction } from "../actions";
@@ -22,6 +21,14 @@ interface AssignOfficerFormProps {
   pointOfSaleName: string;
   pointOfSaleCode: number;
   officerOptions: ComboboxOption[];
+  /** Standalone /assign-officer page (both omitted) pushes back to the
+   * list itself -- the same fallback ReassignSupervisorForm uses for its
+   * own Sheet-vs-bare-page duality, just router.push to a fixed route
+   * here instead of router.back(), matching this form's own pre-Sheet
+   * behavior exactly. The Sheet usage (points-of-sale-panel.tsx) passes
+   * both so it can close itself and refresh instead. */
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }
 
 export function AssignOfficerForm({
@@ -29,6 +36,8 @@ export function AssignOfficerForm({
   pointOfSaleName,
   pointOfSaleCode,
   officerOptions,
+  onSuccess,
+  onCancel,
 }: AssignOfficerFormProps) {
   const router = useRouter();
   const [officerId, setOfficerId] = useState("");
@@ -70,8 +79,12 @@ export function AssignOfficerForm({
         toast.success(
           `Oficial asignado exitosamente al punto de venta "${pointOfSaleName}".`,
         );
-        router.push(ROUTES.POINTS_OF_SALE);
-        router.refresh();
+        if (onSuccess) {
+          onSuccess();
+        } else {
+          router.push(ROUTES.POINTS_OF_SALE);
+          router.refresh();
+        }
       } else {
         toast.error(result.error);
       }
@@ -88,11 +101,7 @@ export function AssignOfficerForm({
   )?.label;
 
   return (
-    <FormPageLayout
-      title="Asignar Oficial"
-      description={`Punto de Venta: ${pointOfSaleName} (Código ${pointOfSaleCode})`}
-      backHref={ROUTES.POINTS_OF_SALE}
-    >
+    <>
       <div className="grid gap-6 sm:grid-cols-2">
         {/* ── Readonly POS info ── */}
         <ReadonlyField label="Punto de Venta" value={pointOfSaleName} />
@@ -129,7 +138,7 @@ export function AssignOfficerForm({
         <Button
           type="button"
           variant="secondary-outline"
-          onClick={() => router.push(ROUTES.POINTS_OF_SALE)}
+          onClick={onCancel ?? (() => router.push(ROUTES.POINTS_OF_SALE))}
         >
           Cancelar
         </Button>
@@ -148,6 +157,6 @@ export function AssignOfficerForm({
         onConfirm={handleConfirm}
         isPending={isPending}
       />
-    </FormPageLayout>
+    </>
   );
 }
