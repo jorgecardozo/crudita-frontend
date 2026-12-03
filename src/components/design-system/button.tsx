@@ -97,6 +97,36 @@ const buttonVariants = cva(
   },
 );
 
+// Only meaningful for loadingVariant="progress". The 4 "-outline"
+// variants pair a colored border/text with a transparent bg, so their
+// fill grows in with that same color -- this button filling with its
+// own accent, same color each one's hover already turns solid for
+// (hover:bg-X) for exactly that "activated" look; secondary-outline has
+// no filled sibling of its own (its hover is a neutral lupita-blue tint
+// instead, see buttonVariants' own comment on why), so it borrows that
+// same accent here too. A soft TINT (/20-30), not the opaque color: at
+// full opacity half the button would be covered in solid color and half
+// not yet, and the outline's own text color (unchanged here) would be
+// illegible against whichever half happened to already be covered.
+// Same bg-X/10-style soft-tint convention Badge's own soft variants
+// already use elsewhere. Solid variants have nothing to turn into --
+// they darken their OWN already-solid color with a black overlay
+// instead, which reads as "a slightly darker shade" without needing a
+// second color token per variant (and without an opaque-overlay
+// legibility problem, since white-on-solid text already has margin).
+const PROGRESS_FILL: Record<string, string> = {
+  default: "bg-black/15",
+  "default-outline": "bg-primary/30",
+  blue: "bg-black/15",
+  "blue-outline": "bg-lupita-blue/30",
+  secondary: "bg-black/10",
+  "secondary-outline": "bg-lupita-blue/20",
+  ghost: "bg-foreground/10",
+  destructive: "bg-black/15",
+  "destructive-outline": "bg-destructive/30",
+  link: "bg-foreground/10",
+};
+
 function Button({
   className,
   variant = "default",
@@ -117,12 +147,17 @@ function Button({
     loading?: boolean;
     /** "spinner" (default): centered icon, label hidden but still in
      * flow so it alone sizes the button. "progress": label stays
-     * visible, with an indeterminate sweep along the bottom edge instead
-     * -- the MercadoPago/PersonalPay style for an action whose label is
-     * worth keeping on screen while it runs (e.g. "Guardar" on a form
-     * that's about to navigate away). Both darken the button the same
-     * way a native app's pressed state does, so it reads as "busy"
-     * whether or not you notice the spinner/bar itself. */
+     * visible, and PROGRESS_FILL's color for this variant grows left-to-
+     * right across the WHOLE button -- clipped to rounded-[inherit] so
+     * it respects the button's own corners -- instead of a spinner.
+     * Indeterminate (grows, then resets), not a determinate fill: there's
+     * no real percent to report for an API call, same reasoning as every
+     * spinner elsewhere in the app. MercadoPago/PersonalPay-style, for an
+     * action whose label is worth keeping on screen while it runs (e.g.
+     * "Guardar" on a form that's about to navigate away). Both darken the
+     * button the same way a native app's pressed state does, so it reads
+     * as "busy" whether or not you consciously notice the spinner/fill
+     * itself. */
     loadingVariant?: "spinner" | "progress";
   }) {
   const Comp = asChild ? Slot.Root : "button";
@@ -144,28 +179,45 @@ function Button({
         // flex gap on top, visibly widening the button right as it's
         // clicked.
         loading && "relative",
+        // disabled:opacity-50 below is overridden back to 100 whenever
+        // loading: `loading` always sets `disabled`, and the generic
+        // "grayed out" look stacking on top of either loading treatment
+        // read as washed-out instead of legible.
+        loading && "disabled:opacity-100",
         // Same darkening a native app's own pressed state uses --
         // brightness, not a color swap, so it applies identically to a
-        // solid fill, an outline, or plain text across all 10 variants
-        // with no per-variant special-casing. disabled:opacity-50 below
-        // is overridden back to 100 here: `loading` always sets
-        // `disabled`, and stacking the generic "grayed out" look on top
-        // of this darkening read as a washed-out pink instead -- the
-        // brightness filter alone is the intended "busy" signal.
-        loading && "brightness-90 disabled:opacity-100",
+        // solid fill, an outline, or plain text with no per-variant
+        // special-casing. Spinner-only: PROGRESS_FILL above already
+        // darkens "progress" buttons per variant, and dimming the WHOLE
+        // button here on top of that muddied the fill's own color (a
+        // clearly red tint over white read as a grayish wash once
+        // brightness-90 also dimmed the still-unfilled white portion).
+        loading && loadingVariant === "spinner" && "brightness-90",
       )}
       {...props}
     >
       {loading && !asChild ? (
         loadingVariant === "progress" ? (
           <>
-            {children}
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden rounded-b-lg"
-            >
-              <span className="absolute inset-y-0 left-0 w-2/5 animate-[progress-indeterminate_1.2s_ease-in-out_infinite] rounded-full bg-current/40" />
-            </span>
+              className={cn(
+                // No scale-x-0/origin-left utilities here on purpose: those
+                // compose into `transform` via Tailwind's own --tw-scale-x
+                // custom property, and layering the progress-fill keyframe
+                // animation (which sets the literal `transform` property
+                // every frame, starting from its own 0% scaleX(0)) on top
+                // of that composition rendered this at zero width in every
+                // browser measurement (offsetWidth/computed width were
+                // still correct -- only the actual painted/measured box
+                // collapsed). A plain `[transform-origin:left]` + the
+                // keyframes' own scaleX(0) starting frame is the same end
+                // state with nothing for the animation to conflict with.
+                "absolute inset-y-0 left-0 w-full [transform-origin:left] animate-[progress-fill_1.6s_ease-in-out_infinite] rounded-[inherit]",
+                PROGRESS_FILL[variant ?? "default"] ?? PROGRESS_FILL.default,
+              )}
+            />
+            <span className="relative z-10">{children}</span>
           </>
         ) : (
           <>

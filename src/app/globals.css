@@ -67,16 +67,26 @@
   --color-warning: var(--warning);
   --color-info: var(--info);
 
-  /* Button's loadingVariant="progress": an indeterminate sweep along the
-     bottom edge, not a determinate fill -- there's no real percent to
-     report for an API call, same reasoning as every spinner elsewhere in
-     the app. */
-  @keyframes progress-indeterminate {
-    from {
-      transform: translateX(-100%);
+  /* Button's loadingVariant="progress": PROGRESS_FILL's color for the
+     button's own variant grows left-to-right across the whole button
+     (scaleX, left-anchored), then snaps back to 0 and repeats --
+     indeterminate, not a determinate fill, since there's no real percent
+     to report for an API call, same reasoning as every spinner elsewhere
+     in the app. The two sub-100% keyframes back to back (70%/70.01%) are
+     what make it snap back near-instantly instead of visibly shrinking
+     back down before the next cycle. */
+  @keyframes progress-fill {
+    0% {
+      transform: scaleX(0);
     }
-    to {
-      transform: translateX(250%);
+    70% {
+      transform: scaleX(1);
+    }
+    70.01% {
+      transform: scaleX(0);
+    }
+    100% {
+      transform: scaleX(0);
     }
   }
 }
