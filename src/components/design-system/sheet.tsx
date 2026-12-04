@@ -116,7 +116,13 @@ function SheetContent({
           // line instead just looked stuck to the screen. No h-full: with
           // both inset-y values set, a fixed element's height is already
           // implied (viewport height minus those two insets).
-          "@container fixed inset-y-2 right-2 z-50 flex flex-col gap-0 overflow-y-auto rounded-lg bg-background shadow-2xl outline-none",
+          // shadow-2xl alone (0 25px 50px -12px, a POSITIVE y-offset)
+          // projects almost entirely downward/sideways -- its top edge
+          // gets barely any shadow, so it read as blending straight
+          // into the page instead of sitting visibly above it. The
+          // second, negative-y-offset shadow here exists just to give
+          // that top edge its own lift.
+          "@container fixed inset-y-2 right-2 z-50 flex flex-col gap-0 overflow-y-auto rounded-lg bg-background shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25),0_-6px_16px_-8px_rgba(0,0,0,0.2)] outline-none",
           !isResizing && "transition-[width]",
           "data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=closed]:duration-200",
           "data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=open]:duration-300",

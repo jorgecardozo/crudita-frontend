@@ -157,9 +157,9 @@ export function PointsOfSalePanel({
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onAssignOfficerClick is a fresh closure every render but only ever calls the stable updateSheetParam -- including it would recompute columns every render for no behavioral difference.
   const columns = useMemo(
     () => getPointOfSaleColumns(allowMultipleDocuments, onAssignOfficerClick),
-    // biome-ignore lint/correctness/useExhaustiveDependencies: onAssignOfficerClick is a fresh closure every render but only ever calls the stable updateSheetParam -- including it would recompute columns every render for no behavioral difference.
     [allowMultipleDocuments],
   );
 
@@ -239,7 +239,14 @@ export function PointsOfSalePanel({
           }}
         >
           <SheetHeader>
-            <div className="flex items-center justify-between gap-2 pr-8">
+            {/* flex-col by default, row only from @lg: at the panel's
+                minimum width (420px) the title and the badges group
+                fighting over ONE row left the title almost no space,
+                wrapping "Puntos de Venta / Editar" into a cramped
+                4-line stack next to the badges. Stacking instead gives
+                each its own full-width row below @lg -- same layout
+                the wider default width (820px) already had room for. */}
+            <div className="flex flex-col gap-2 pr-8 @lg:flex-row @lg:items-center @lg:justify-between">
               <SheetTitle>
                 {sheetState?.mode === "create"
                   ? "Puntos de Venta / Nuevo"
@@ -250,7 +257,7 @@ export function PointsOfSalePanel({
               {(sheetState?.mode === "edit" ||
                 sheetState?.mode === "assign-officer") && (
                 <div className="flex flex-1 items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="blue">{sheetState.pos.business_name}</Badge>
                     <Badge variant="outline">
                       Código {sheetState.pos.code}
