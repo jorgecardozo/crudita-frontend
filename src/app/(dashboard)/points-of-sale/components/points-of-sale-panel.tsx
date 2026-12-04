@@ -256,24 +256,37 @@ export function PointsOfSalePanel({
               </SheetTitle>
               {(sheetState?.mode === "edit" ||
                 sheetState?.mode === "assign-officer") && (
-                <div className="flex flex-1 items-center justify-between gap-3">
+                // flex-wrap on this row too, not just the name/code
+                // group below: the status badge + switch are grouped
+                // together (see the comment on that div) precisely so
+                // that if this ROW itself wraps at the panel's
+                // narrowest width, that pair moves to its own line as
+                // ONE unit instead of splitting apart.
+                <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="blue">{sheetState.pos.business_name}</Badge>
                     <Badge variant="outline">
                       Código {sheetState.pos.code}
                     </Badge>
-                    {sheetState.mode === "edit" && (
+                  </div>
+                  {sheetState.mode === "edit" && (
+                    // Status badge + switch share this div (instead of
+                    // the badge living in the name/code group above,
+                    // opposite the switch) so they never separate --
+                    // previously, once the badges wrapped onto two
+                    // lines, items-center on the outer row centered the
+                    // switch against the WHOLE wrapped block, landing
+                    // it nowhere near "Activo"/"Inactivo", the one
+                    // badge it's actually paired with.
+                    <div className="flex items-center gap-2">
                       <Badge
                         variant={sheetState.pos.active ? "success" : "neutral"}
                         className="min-w-20"
                       >
                         {sheetState.pos.active ? "Activo" : "Inactivo"}
                       </Badge>
-                    )}
-                  </div>
-                  {sheetState.mode === "edit" && (
-                    <Tooltip>
-                      {/* asChild directly on the Switch would make
+                      <Tooltip>
+                        {/* asChild directly on the Switch would make
                           TooltipTrigger's own data-state (open/closed)
                           overwrite Switch's data-state (checked/
                           unchecked) on that SAME button -- both compose
@@ -281,27 +294,28 @@ export function PointsOfSalePanel({
                           wins, so data-[state=checked]:bg-emerald-600
                           silently stopped matching. Wrapping in a plain
                           span gives Tooltip its own element to stamp. */}
-                      <TooltipTrigger asChild>
-                        <span className="inline-flex">
-                          <Switch
-                            checked={sheetState.pos.active}
-                            disabled={isTogglingStatus}
-                            onCheckedChange={() => setShowToggleConfirm(true)}
-                            className="data-[state=checked]:bg-emerald-600"
-                            aria-label={
-                              sheetState.pos.active
-                                ? "Inhabilitar punto de venta"
-                                : "Habilitar punto de venta"
-                            }
-                          />
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom">
-                        {sheetState.pos.active
-                          ? "Inhabilitar punto de venta"
-                          : "Habilitar punto de venta"}
-                      </TooltipContent>
-                    </Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex">
+                            <Switch
+                              checked={sheetState.pos.active}
+                              disabled={isTogglingStatus}
+                              onCheckedChange={() => setShowToggleConfirm(true)}
+                              className="data-[state=checked]:bg-emerald-600"
+                              aria-label={
+                                sheetState.pos.active
+                                  ? "Inhabilitar punto de venta"
+                                  : "Habilitar punto de venta"
+                              }
+                            />
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">
+                          {sheetState.pos.active
+                            ? "Inhabilitar punto de venta"
+                            : "Habilitar punto de venta"}
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
                   )}
                 </div>
               )}
