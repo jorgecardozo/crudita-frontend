@@ -23,7 +23,10 @@ function Input({
       <div
         data-slot="input"
         aria-hidden="true"
-        className={cn("h-8 w-full animate-pulse rounded-lg bg-muted", className)}
+        className={cn(
+          "h-8 w-full animate-pulse rounded-lg bg-muted",
+          className,
+        )}
       />
     );
   }

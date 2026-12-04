@@ -68,13 +68,12 @@ export function Pagination({
   }, [pageSizeInput]);
 
   return (
-    <div
-      className={cn("flex items-center justify-between px-2", className)}
-    >
+    <div className={cn("flex items-center justify-between px-2", className)}>
       <div className="flex items-center gap-3">
         <Typography variant="subtitle2" component="span">
           Página {pageIndex + 1} de {pageCount}
         </Typography>
+        {/* biome-ignore lint/a11y/noLabelWithoutControl: Input renders a real native <input>, so wrapping it IS a valid implicit label association -- Biome can't see through the component to confirm that statically. */}
         <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
           Filas por página
           <Input
