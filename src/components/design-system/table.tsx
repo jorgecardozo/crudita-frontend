@@ -6,10 +6,14 @@ import { cn } from "@/lib/utils";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto"
-    >
+    // No overflow-x-auto here: DataTable's own flex-1 wrapper around
+    // this already is the horizontal scroll container, sized to fill
+    // the page's remaining height. A second overflow-x-auto on THIS
+    // div -- sized only to the table's own content, a handful of rows
+    // tall -- would put the native horizontal scrollbar at the bottom
+    // of that short box instead, floating right under the last row
+    // instead of at the bottom of the (taller) card around it.
+    <div data-slot="table-container" className="relative w-full">
       <table
         data-slot="table"
         // min-w-full (not w-full): w-full forces the table to exactly
