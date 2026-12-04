@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import type * as React from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -54,6 +54,18 @@ function SheetContent({
 }) {
   const [width, setWidth] = useState(defaultWidth);
   const [isResizing, setIsResizing] = useState(false);
+  // Setting the PANEL's own width on every pointermove -- even
+  // mutating the DOM node directly, no React involved -- still forces
+  // the browser itself to re-layout everything inside it on every
+  // single move: a real form has @container queries, grids and dozens
+  // of fields all potentially re-wrapping, and THAT reflow (not React)
+  // is what the cursor was still outrunning. Dragging a cheap,
+  // transform-only guide line instead -- no layout, no children, just
+  // a compositor-level translate -- sidesteps that reflow entirely
+  // during the drag; the real (expensive) resize only happens once,
+  // on pointerup.
+  const guideRef = useRef<HTMLDivElement>(null);
+  const liveWidth = useRef(defaultWidth);
 
   return (
     <SheetPortal>
@@ -85,6 +97,20 @@ function SheetContent({
         )}
         {...props}
       >
+        {/* The drag guide: fixed, full-height, 2px wide, shown only while
+            isResizing (a plain state toggle, not per-pixel -- cheap).
+            left-0 + translateX is deliberate over right/left tracking the
+            cursor directly: a transform never triggers layout, so moving
+            this costs nothing beyond compositing the line itself, however
+            often pointermove fires. */}
+        <div
+          ref={guideRef}
+          aria-hidden
+          className={cn(
+            "pointer-events-none fixed inset-y-2 left-0 z-20 w-0.5 bg-lupita-blue",
+            !isResizing && "hidden",
+          )}
+        />
         {/* Drag handle on the left edge -- the only one that makes sense
             for a right-anchored panel. Pointer events (not mouse) so this
             also works on touch; setPointerCapture keeps receiving move
@@ -100,18 +126,30 @@ function SheetContent({
           tabIndex={0}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
+            if (guideRef.current) {
+              guideRef.current.style.transform = `translateX(${window.innerWidth - width}px)`;
+            }
             setIsResizing(true);
           }}
           onPointerMove={(e) => {
             if (!isResizing) return;
-            setWidth(
-              Math.min(
-                MAX_WIDTH,
-                Math.max(MIN_WIDTH, window.innerWidth - e.clientX),
-              ),
+            const next = Math.min(
+              MAX_WIDTH,
+              Math.max(MIN_WIDTH, window.innerWidth - e.clientX),
             );
+            liveWidth.current = next;
+            if (guideRef.current) {
+              guideRef.current.style.transform = `translateX(${window.innerWidth - next}px)`;
+            }
+            // aria-valuenow belongs on this handle, not the panel --
+            // e.currentTarget is this same div the handler is attached
+            // to, so no extra ref needed to reach it.
+            e.currentTarget.setAttribute("aria-valuenow", String(next));
           }}
-          onPointerUp={() => setIsResizing(false)}
+          onPointerUp={() => {
+            setIsResizing(false);
+            setWidth(liveWidth.current);
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowLeft") {
               setWidth((w) => Math.min(MAX_WIDTH, w + 24));
