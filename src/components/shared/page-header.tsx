@@ -16,17 +16,19 @@ import { cn } from "@/lib/utils";
  * detail pages -- both are "the header card at the top of a screen", just
  * with different content inside.
  *
- * Light-mode-specific hex (the watermark only reads right against pale
- * celeste, not against a dark background) -- dark mode falls back to a
- * plain lupita-blue gradient, and the watermark hides entirely rather
- * than render wrong colors.
+ * Two recolored copies, not one reused across themes: a flat lupita-blue
+ * tint only reads right against its OWN theme's background -- the
+ * light-mode asset (lupita-blue light value, #3f8eaf) would barely
+ * register against the dark card, so santander-flame-watermark-dark.png
+ * is the exact same mark recolored to lupita-blue's dark-mode value
+ * (#79c7df) instead, swapped in via dark:before:bg-[url(...)].
  */
 export const glassCardClassName = cn(
   "relative isolate overflow-hidden rounded-[18px] border border-[#D4EAF2]",
   "bg-[radial-gradient(ellipse_at_78%_0%,rgba(255,255,255,.97),transparent_48%),linear-gradient(112deg,#E2F3F9_0%,#EFF9FC_52%,#FBFDFE_100%)]",
   "shadow-[0_12px_24px_rgba(56,122,152,.10),0_3px_6px_rgba(56,122,152,.06),inset_0_2px_0_rgba(255,255,255,.98),inset_0_-3px_5px_rgba(112,174,199,.08)]",
   "before:absolute before:-top-[15%] before:right-[8%] before:-z-10 before:h-[130%] before:w-[42%] before:bg-[url('/images/santander-flame-watermark.png')] before:bg-contain before:bg-right before:bg-no-repeat before:opacity-[0.16] before:content-['']",
-  "dark:border-border dark:bg-gradient-to-r dark:from-lupita-blue/5 dark:via-card dark:to-card dark:shadow-none dark:before:hidden",
+  "dark:border-border dark:bg-gradient-to-r dark:from-lupita-blue/5 dark:via-card dark:to-card dark:shadow-none dark:before:bg-[url('/images/santander-flame-watermark-dark.png')] dark:before:opacity-[0.14]",
 );
 
 export function PageHeader({
