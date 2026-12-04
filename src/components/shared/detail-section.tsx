@@ -86,8 +86,8 @@ export function SectionSkeleton({
       {children ?? (
         <dl>
           {Array.from({ length: rows }, (_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size placeholder list, nothing to key on but position
             <div
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size placeholder list, nothing to key on but position
               key={i}
               className="grid grid-cols-[minmax(8rem,1fr)_minmax(0,2fr)] gap-2 border-b py-1.5 last:border-0"
             >
