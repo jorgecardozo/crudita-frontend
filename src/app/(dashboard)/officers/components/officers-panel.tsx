@@ -129,14 +129,20 @@ export function OfficersPanel({
           }}
         >
           <SheetHeader>
-            <div className="flex items-center justify-between gap-2 pr-8">
+            {/* Always stacked, not sharing one row: a row forces the
+                title and the badges group to divide its width between
+                them, and anywhere short of the panel's widest sizes
+                left too little room for both -- see the identical fix
+                (and its full reasoning) on points-of-sale-panel.tsx's
+                own Sheet header. */}
+            <div className="flex flex-col gap-2 pr-8">
               <SheetTitle>
                 {sheetOfficer?.currentSupervisorId
                   ? "Oficiales / Cambiar Supervisor"
                   : "Oficiales / Asignar Supervisor"}
               </SheetTitle>
               {sheetOfficer && (
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="blue">
                     {sheetOfficer.lastName}, {sheetOfficer.firstName}
                   </Badge>
