@@ -239,14 +239,17 @@ export function PointsOfSalePanel({
           }}
         >
           <SheetHeader>
-            {/* flex-col by default, row only from @lg: at the panel's
-                minimum width (420px) the title and the badges group
-                fighting over ONE row left the title almost no space,
-                wrapping "Puntos de Venta / Editar" into a cramped
-                4-line stack next to the badges. Stacking instead gives
-                each its own full-width row below @lg -- same layout
-                the wider default width (820px) already had room for. */}
-            <div className="flex flex-col gap-2 pr-8 @lg:flex-row @lg:items-center @lg:justify-between">
+            {/* Always stacked, not row-above-@lg: a row forces the
+                title and the badges group to divide ONE row's width
+                between them, so anywhere short of the panel's widest
+                sizes left too little room for the badges to lay out on
+                their own line -- they'd wrap internally while the
+                title (still single-line, to their left) landed
+                centered across those wrapped lines, reading as a
+                disorganized mess. Always stacking gives each its own
+                full-width row -- all the room the badges group could
+                ever need, at any panel width. */}
+            <div className="flex flex-col gap-2 pr-8">
               <SheetTitle>
                 {sheetState?.mode === "create"
                   ? "Puntos de Venta / Nuevo"
