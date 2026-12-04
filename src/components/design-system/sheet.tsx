@@ -3,7 +3,8 @@
 import { X } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import type * as React from "react";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { getCookie, setCookie } from "@/lib/cookies";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,6 +42,14 @@ const MAX_WIDTH = 1100;
 // like Puntos de Venta's) doesn't squeeze down to one narrow column --
 // lupita-frontend's own Sheet defaults the same way for the same reason.
 const DEFAULT_WIDTH = 820;
+// One shared cookie, not per-page/per-form: the resize handle is "make
+// the panel this big", a general comfort preference, not something
+// AssignOfficerForm and PointOfSaleForm need to remember separately.
+const WIDTH_COOKIE = "sheet_width";
+
+function clampWidth(value: number) {
+  return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, value));
+}
 
 function SheetContent({
   className,
@@ -54,18 +63,35 @@ function SheetContent({
 }) {
   const [width, setWidth] = useState(defaultWidth);
   const [isResizing, setIsResizing] = useState(false);
-  // Setting the PANEL's own width on every pointermove -- even
-  // mutating the DOM node directly, no React involved -- still forces
-  // the browser itself to re-layout everything inside it on every
-  // single move: a real form has @container queries, grids and dozens
-  // of fields all potentially re-wrapping, and THAT reflow (not React)
-  // is what the cursor was still outrunning. Dragging a cheap,
-  // transform-only guide line instead -- no layout, no children, just
-  // a compositor-level translate -- sidesteps that reflow entirely
-  // during the drag; the real (expensive) resize only happens once,
-  // on pointerup.
-  const guideRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const liveWidth = useRef(defaultWidth);
+  // Coalesces pointermove into at most one DOM write per animation
+  // frame. The panel itself has to resize live, in step with the
+  // cursor (not a lightweight guide line standing in for it, snapping
+  // the real width in only on release) -- but pointermove can fire far
+  // more often than the browser can actually re-layout a real form's
+  // own @container queries/grids, so without this, every move queues
+  // ANOTHER reflow behind the ones before it, and the panel's edge
+  // visibly falls further behind the cursor the longer the drag goes
+  // on. Capping it at one reflow per frame (the fastest the browser
+  // could ever actually paint one anyway) means it never falls behind:
+  // worst case it's one frame old, not a growing backlog.
+  const rafRef = useRef<number | null>(null);
+
+  // Cookie, not React state, as the source of truth for the REMEMBERED
+  // width: reading it in a plain useState initializer would run during
+  // SSR too (no cookie reads there) and risk a hydration mismatch if
+  // the Sheet ever opens from a server-rendered URL. useLayoutEffect
+  // instead -- client-only, and before paint, so there's no visible
+  // flash of the default width first.
+  useLayoutEffect(() => {
+    const saved = Number(getCookie(WIDTH_COOKIE));
+    if (Number.isFinite(saved) && saved > 0) {
+      const clamped = clampWidth(saved);
+      liveWidth.current = clamped;
+      setWidth(clamped);
+    }
+  }, []);
 
   return (
     <SheetPortal>
@@ -73,6 +99,7 @@ function SheetContent({
           "modal" feel this is meant to avoid -- the table needs to read as
           still-live, not backgrounded. */}
       <SheetPrimitive.Content
+        ref={contentRef}
         data-slot="sheet-content"
         style={{ width: `min(${width}px, 100vw)` }}
         className={cn(
@@ -97,20 +124,6 @@ function SheetContent({
         )}
         {...props}
       >
-        {/* The drag guide: fixed, full-height, 2px wide, shown only while
-            isResizing (a plain state toggle, not per-pixel -- cheap).
-            left-0 + translateX is deliberate over right/left tracking the
-            cursor directly: a transform never triggers layout, so moving
-            this costs nothing beyond compositing the line itself, however
-            often pointermove fires. */}
-        <div
-          ref={guideRef}
-          aria-hidden
-          className={cn(
-            "pointer-events-none fixed inset-y-2 left-0 z-20 w-0.5 bg-lupita-blue",
-            !isResizing && "hidden",
-          )}
-        />
         {/* Drag handle on the left edge -- the only one that makes sense
             for a right-anchored panel. Pointer events (not mouse) so this
             also works on touch; setPointerCapture keeps receiving move
@@ -126,37 +139,43 @@ function SheetContent({
           tabIndex={0}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
-            if (guideRef.current) {
-              guideRef.current.style.transform = `translateX(${window.innerWidth - width}px)`;
-            }
             setIsResizing(true);
           }}
           onPointerMove={(e) => {
             if (!isResizing) return;
-            const next = Math.min(
-              MAX_WIDTH,
-              Math.max(MIN_WIDTH, window.innerWidth - e.clientX),
-            );
-            liveWidth.current = next;
-            if (guideRef.current) {
-              guideRef.current.style.transform = `translateX(${window.innerWidth - next}px)`;
-            }
+            liveWidth.current = clampWidth(window.innerWidth - e.clientX);
             // aria-valuenow belongs on this handle, not the panel --
             // e.currentTarget is this same div the handler is attached
-            // to, so no extra ref needed to reach it.
-            e.currentTarget.setAttribute("aria-valuenow", String(next));
+            // to, so no extra ref needed to reach it. Updated every
+            // move (cheap, a single attribute, not a reflow) even
+            // though the actual resize below is throttled.
+            e.currentTarget.setAttribute(
+              "aria-valuenow",
+              String(liveWidth.current),
+            );
+            if (rafRef.current != null) return;
+            rafRef.current = requestAnimationFrame(() => {
+              rafRef.current = null;
+              if (contentRef.current) {
+                contentRef.current.style.width = `min(${liveWidth.current}px, 100vw)`;
+              }
+            });
           }}
           onPointerUp={() => {
             setIsResizing(false);
+            if (rafRef.current != null) {
+              cancelAnimationFrame(rafRef.current);
+              rafRef.current = null;
+            }
             setWidth(liveWidth.current);
+            setCookie(WIDTH_COOKIE, String(liveWidth.current));
           }}
           onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") {
-              setWidth((w) => Math.min(MAX_WIDTH, w + 24));
-            }
-            if (e.key === "ArrowRight") {
-              setWidth((w) => Math.max(MIN_WIDTH, w - 24));
-            }
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            const next = clampWidth(width + (e.key === "ArrowLeft" ? 24 : -24));
+            liveWidth.current = next;
+            setWidth(next);
+            setCookie(WIDTH_COOKIE, String(next));
           }}
           className={cn(
             "absolute inset-y-0 left-0 z-10 w-2 -translate-x-1/2 cursor-col-resize touch-none outline-none hover:bg-lupita-blue/20 focus-visible:bg-lupita-blue/20 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lupita-blue",
