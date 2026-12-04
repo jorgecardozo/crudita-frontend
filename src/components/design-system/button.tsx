@@ -167,7 +167,8 @@ function Button({
     loadingVariant?: "spinner" | "progress";
   }) {
   const Comp = asChild ? Slot.Root : "button";
-  const progressFill = PROGRESS_FILL[variant ?? "default"] ?? PROGRESS_FILL.default;
+  const progressFill =
+    PROGRESS_FILL[variant ?? "default"] ?? PROGRESS_FILL.default;
   // brightness-90 only darkens a variant with its OWN solid-color
   // background (default/blue/secondary/destructive). Applied to the
   // "-outline" variants (bg-background, i.e. white) or to ghost/link
@@ -209,7 +210,10 @@ function Button({
         // button here on top of that muddied the fill's own color (a
         // clearly red tint over white read as a grayish wash once
         // brightness-90 also dimmed the still-unfilled white portion).
-        loading && loadingVariant === "spinner" && isSolidVariant && "brightness-90",
+        loading &&
+          loadingVariant === "spinner" &&
+          isSolidVariant &&
+          "brightness-90",
         // The fill below is a plain rectangle, square corners and all --
         // relying on its own rounded-[inherit] to match the button's
         // curve fought with the scaleX transform (the radius is computed
